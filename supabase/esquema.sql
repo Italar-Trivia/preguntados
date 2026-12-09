@@ -44,6 +44,7 @@ create policy "ranking_alta_publica" on public.ranking
   for insert to anon, authenticated with check (true);
 
 revoke update, delete, truncate on public.ranking from anon, authenticated;
+grant select, insert on public.ranking to anon, authenticated;
 
 -- ----------------------------------------------- configuración del admin
 create table if not exists public.ranking_admin (
