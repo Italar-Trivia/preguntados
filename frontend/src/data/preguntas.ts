@@ -833,6 +833,139 @@ const AGRICULTURA: PreguntaFuente[] = [
     opciones: ['Trigo', 'Maíz', 'Arroz', 'Avena'],
     dato: 'En la Argentina el trigo se siembra en otoño-invierno y se cosecha a fin de año.',
   },
+  {
+    pregunta: '¿De qué cultivo es esta espiga?',
+    opciones: ['Maíz', 'Sorgo', 'Trigo', 'Arroz'],
+    dato: 'En el campo también se la llama mazorca o choclo.',
+    imagen: `${ILUSTRACION}/i07.svg`,
+    imagenAlt: 'Espiga de un cultivo',
+  },
+  {
+    pregunta: '¿Cómo se llama esta forma de guardar granos en el campo?',
+    opciones: ['Silobolsa', 'Silo australiano', 'Celda de acopio', 'Fardo'],
+    dato: 'La bolsa se cierra sin aire, y así el grano se conserva por meses.',
+    imagen: `${ILUSTRACION}/i08.svg`,
+    imagenAlt: 'Gran bolsa blanca acostada en el campo',
+  },
+  {
+    pregunta: '¿Qué máquina es esta?',
+    opciones: ['Pulverizadora autopropulsada', 'Cosechadora', 'Sembradora', 'Tolva autodescargable'],
+    dato: 'Le dicen "mosquito" por sus patas altas y sus botalones largos.',
+    imagen: `${ILUSTRACION}/i09.svg`,
+    imagenAlt: 'Máquina agrícola a identificar',
+  },
+  {
+    pregunta: '¿Qué insecto es este, aliado del productor porque come pulgones?',
+    opciones: ['Vaquita de San Antonio', 'Chinche', 'Langosta', 'Gorgojo'],
+    dato: 'Es un ejemplo de control biológico de plagas.',
+    imagen: `${ILUSTRACION}/i10.svg`,
+    imagenAlt: 'Insecto a identificar sobre una hoja',
+  },
+  {
+    pregunta: '¿De qué producto es la Argentina el mayor exportador mundial?',
+    opciones: ['Harina de soja', 'Trigo', 'Carne vacuna', 'Café'],
+    dato: 'También lidera las exportaciones mundiales de aceite de soja.',
+  },
+  {
+    pregunta: '¿Cómo se llama la gran llanura fértil donde se concentra la agricultura argentina?',
+    opciones: ['Región pampeana', 'Región chaqueña', 'Patagonia', 'Puna'],
+    dato: 'Abarca Buenos Aires y partes de Córdoba, Santa Fe, Entre Ríos y La Pampa.',
+  },
+  {
+    pregunta: '¿Qué insecto forma grandes mangas que arrasan cultivos y reapareció en el país en 2015?',
+    opciones: ['La langosta', 'La chinche verde', 'El pulgón', 'La vaquita de San Antonio'],
+    dato: 'El Senasa monitorea las mangas para controlarlas a tiempo.',
+  },
+  {
+    pregunta: '¿Qué insecto transmitió el achaparramiento que afectó al maíz en la campaña 2023/24?',
+    opciones: ['La chicharrita', 'La isoca', 'La langosta', 'El picudo'],
+    dato: 'Transmite un microorganismo que deja las plantas petisas y con espigas chicas.',
+  },
+  {
+    pregunta: '¿Qué plaga chupa los granos de la soja mientras se forman?',
+    opciones: ['Las chinches', 'Las langostas', 'Los trips', 'Los gorgojos'],
+    dato: 'La chinche verde y la de la alfalfa están entre las más comunes.',
+  },
+  {
+    pregunta: '¿Cómo se llama en el campo a las larvas de mariposas y polillas que comen hojas de los cultivos?',
+    opciones: ['Isocas', 'Chinches', 'Trips', 'Pulgones'],
+    dato: 'Por ejemplo, la isoca bolillera o la oruga militar.',
+  },
+  {
+    pregunta: '¿Cómo se llama el carro que recibe el grano de la cosechadora en el lote y lo pasa al camión?',
+    opciones: ['Tolva autodescargable', 'Acoplado playo', 'Embolsadora', 'Rastra'],
+    dato: 'Evita que los camiones entren al lote y compacten el suelo.',
+  },
+  {
+    pregunta: '¿Qué parte del tractor transmite la potencia del motor a implementos como una desmalezadora?',
+    opciones: ['La toma de fuerza', 'El enganche de tres puntos', 'El radiador', 'El contrapeso'],
+    dato: 'Es un eje estriado, en la parte trasera, que gira con el motor.',
+  },
+  {
+    pregunta: '¿Cómo se llamó el primer tractor fabricado en serie en la Argentina, en 1952?',
+    opciones: ['Pampa', 'Zanello', 'Rastrojero', 'Deutz'],
+    dato: 'Lo fabricó la empresa estatal IAME, en Córdoba.',
+  },
+  {
+    pregunta: '¿En qué estación se siembra la soja de primera en la región pampeana?',
+    opciones: ['Primavera', 'Otoño', 'Invierno', 'Verano tardío'],
+    dato: 'La soja de segunda se siembra después de cosechar el trigo, a fin de año.',
+  },
+  {
+    pregunta: '¿Cómo se llama la cosecha de los cultivos de invierno, como el trigo y la cebada?',
+    opciones: ['Cosecha fina', 'Cosecha gruesa', 'Cosecha temprana', 'Cosecha tardía'],
+    dato: 'La gruesa es la de maíz, soja y girasol.',
+  },
+  {
+    pregunta: '¿Para qué se usa principalmente la cebada cervecera?',
+    opciones: ['Para hacer malta', 'Para hacer harina de pan', 'Para hacer aceite', 'Para hacer biodiésel'],
+    dato: 'La malta es la base de la cerveza.',
+  },
+  {
+    pregunta: '¿En qué provincias se cultiva la yerba mate en la Argentina?',
+    opciones: ['Misiones y Corrientes', 'Salta y Jujuy', 'Chaco y Formosa', 'Tucumán y Catamarca'],
+    dato: 'Misiones concentra la mayor parte de la producción.',
+  },
+  {
+    pregunta: '¿Qué provincia produce más vino en la Argentina?',
+    opciones: ['Mendoza', 'San Juan', 'Salta', 'La Rioja'],
+    dato: 'El malbec es su cepa más emblemática.',
+  },
+  {
+    pregunta: '¿Qué provincia es la principal productora de caña de azúcar?',
+    opciones: ['Tucumán', 'Misiones', 'Corrientes', 'Santa Fe'],
+    dato: 'La cosecha de la caña se llama zafra.',
+  },
+  {
+    pregunta: '¿En qué zona se producen la mayoría de las peras y manzanas del país?',
+    opciones: ['Alto Valle de Río Negro y Neuquén', 'Valle de Uco', 'Valle de Lerma', 'Valles Calchaquíes'],
+    dato: 'La Argentina es uno de los grandes exportadores de peras del mundo.',
+  },
+  {
+    pregunta: '¿Cuál de estas razas vacunas es de origen británico y muy común en la pampa?',
+    opciones: ['Aberdeen Angus', 'Brahman', 'Holando Argentino', 'Nelore'],
+    dato: 'El Hereford, otra raza británica, también es muy común.',
+  },
+  {
+    pregunta: '¿Cómo se llama el engorde de ganado a corral con alimento balanceado?',
+    opciones: ['Feedlot', 'Tambo', 'Pastoreo rotativo', 'Cría'],
+    dato: 'En español también se le dice "engorde a corral".',
+  },
+  {
+    pregunta: '¿Cómo se llama el establecimiento donde se ordeñan vacas para producir leche?',
+    opciones: ['Tambo', 'Feedlot', 'Haras', 'Cabaña'],
+    dato: 'Un haras cría caballos, y una cabaña, reproductores de raza.',
+  },
+  {
+    pregunta: '¿En qué unidad se expresa habitualmente el rinde de un cultivo?',
+    opciones: ['Quintales por hectárea', 'Litros por metro', 'Kilos por planta', 'Toneladas por mes'],
+    dato: 'Un quintal son 100 kilos.',
+  },
+  {
+    pregunta: '¿Cuántos metros cuadrados tiene una hectárea?',
+    opciones: ['10.000', '1.000', '100.000', '5.000'],
+    dato: 'Es un cuadrado de 100 por 100 metros.',
+  },
 ]
 
 /* ============================================================== CATEGORÍAS */
@@ -842,7 +975,7 @@ export const CATEGORIAS: CategoriaFuente[] = [
   { nombre: 'Agricultura', color: '#7cb342', preguntas: AGRICULTURA },
   { nombre: 'Cultura General', color: '#ab47bc', preguntas: CULTURA_GENERAL },
   { nombre: 'Países', color: '#29b6f6', preguntas: PAISES },
-  { nombre: 'Ciencia', color: '#26a69a', preguntas: CIENCIA },
+  { nombre: 'Ciencia', color: '#f48fb1', preguntas: CIENCIA },
   { nombre: 'Música', color: '#ffa726', preguntas: MUSICA },
   {
     nombre: 'Nuestra Empresa',

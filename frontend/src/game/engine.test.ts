@@ -294,7 +294,7 @@ describe('banco de preguntas', () => {
 
   it('las categorías principales tienen 30 preguntas cada una', () => {
     const conteo = Object.fromEntries(CATEGORIAS.map((c) => [c.nombre, c.preguntas.length]))
-    for (const nombre of ['Deportes', 'Cultura General', 'Países', 'Ciencia', 'Música']) {
+    for (const nombre of ['Deportes', 'Agricultura', 'Cultura General', 'Países', 'Ciencia', 'Música']) {
       expect(conteo[nombre], nombre).toBe(30)
     }
   })
