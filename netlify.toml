@@ -1,5 +1,5 @@
-# App estática: Netlify solo compila el frontend y publica la carpeta dist.
-# No hay backend, funciones ni base de datos.
+# App estática: Netlify compila el frontend y publica la carpeta dist.
+# El ranking compartido vive en Supabase (ver supabase/esquema.sql).
 [build]
   base = "frontend"
   command = "npm run build"
@@ -7,3 +7,16 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # Datos públicos de Supabase: la clave "publishable" está pensada para ir en
+  # el navegador (igual queda visible en el JavaScript publicado). La seguridad
+  # la dan las reglas de la base, no esta clave. El PIN del admin NO va acá.
+  VITE_SUPABASE_URL = "https://lwuksisgkebhokceipge.supabase.co"
+  VITE_SUPABASE_ANON_KEY = "sb_publishable_6ZHC49tzg1he6REPjvxJGg_DAuT-XlV"
+
+# Cabeceras de seguridad básicas.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"

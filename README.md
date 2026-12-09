@@ -80,10 +80,11 @@ todos los dispositivos ven el mismo y no se pierde al cerrar o recargar.
 
 1. Subí el repositorio a GitHub y creá un sitio nuevo en Netlify desde ese repo.
 2. Netlify lee [`netlify.toml`](netlify.toml): compila `frontend/` y publica `frontend/dist`.
-   No hace falta configurar variables de entorno.
+   La URL y la clave pública de Supabase ya están en ese archivo (son públicas por
+   diseño); si cambiás de proyecto de Supabase, actualizalas ahí y en las variables
+   del repo de GitHub. Cada push a `main` vuelve a publicar el sitio.
 
-También se puede arrastrar la carpeta `frontend/dist` (después de `npm run build`) a
-*Netlify Drop*.
+Netlify y GitHub Pages comparten la misma base, así que ven el mismo ranking.
 
 ### VPS u hosting común
 
