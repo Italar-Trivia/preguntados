@@ -6,7 +6,7 @@ import { ProgressDots } from '../components/ProgressDots'
 import { WinBanner } from '../components/WinBanner'
 import { useGame } from '../game/GameContext'
 import { playLose, playWin } from '../lib/sound'
-import { formatearTiempo, RANKING_MAX } from '../ranking/ranking'
+import { formatearTiempo, RANKING_MAX, type ResultadoRegistro } from '../ranking/ranking'
 
 const CONFETTI_BURSTS = 3
 const CONFETTI_EVERY_MS = 4500
@@ -26,8 +26,29 @@ function mensajeResultado(correctas: number, total: number) {
   return { titulo: '¡Buen intento!', texto: 'Cada partida suma. ¡Probá de nuevo!', festejo: false }
 }
 
+/** Mensaje sobre el ranking según cómo resultó el guardado de la partida. */
+function textoRanking(pendiente: boolean, registro: ResultadoRegistro | null): string {
+  if (pendiente || !registro) {
+    return 'Guardando tu partida en el ranking…'
+  }
+  if (registro.estado === 'error') {
+    return 'No se pudo guardar tu partida en el ranking'
+  }
+  if (registro.estado === 'pendiente') {
+    return registro.posicion
+      ? `Puesto provisorio: ${registro.posicion} (se envía al volver la conexión)`
+      : 'Sin conexión: tu partida se envía al ranking al volver la conexión'
+  }
+  if (registro.posicion) {
+    return `Quedaste en el puesto ${registro.posicion} del ranking`
+  }
+  return registro.posicionConocida
+    ? `No entraste al top ${RANKING_MAX} esta vez`
+    : 'Partida guardada; no se pudo calcular tu puesto'
+}
+
 export function ResultScreen() {
-  const { result, results, goHome, showRanking, rankingPosition, rankingPending } = useGame()
+  const { result, results, goHome, showRanking, rankingResult, rankingPending } = useGame()
   const [burst, setBurst] = useState(0)
   const soundPlayedRef = useRef(false)
   const mensaje = result ? mensajeResultado(result.correctAnswers, result.totalRounds) : null
@@ -80,11 +101,7 @@ export function ResultScreen() {
       <div className="flex flex-col items-center gap-4">
         <p className="rule-pill text-base" aria-live="polite">
           <Trophy className="size-5 text-led" aria-hidden="true" />
-          {rankingPending
-            ? 'Guardando tu partida en el ranking…'
-            : rankingPosition
-              ? `Quedaste en el puesto ${rankingPosition} del ranking`
-              : `No entraste al top ${RANKING_MAX} esta vez`}
+          {textoRanking(rankingPending, rankingResult)}
           <span className="text-muted">· {formatearTiempo(result.totalMs)}</span>
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">

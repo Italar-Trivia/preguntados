@@ -4,6 +4,7 @@
  * misma partida, controla el tiempo y cuenta los aciertos.
  */
 import type { CategoriaFuente } from '../data/preguntas'
+import { ahora } from '../lib/reloj'
 import type { AnswerResult, Category, GameResult, Round } from './types'
 
 export interface Rules {
@@ -34,10 +35,31 @@ export interface CatalogCategory extends Category {
 
 export type RandomFn = () => number
 
-/** Convierte el archivo de preguntas en un catálogo con IDs. */
+/** Hash FNV-1a de 32 bits (positivo): da IDs estables a partir del contenido. */
+function hashTexto(texto: string): number {
+  let h = 0x811c9dc5
+  for (let i = 0; i < texto.length; i++) {
+    h ^= texto.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0) || 1
+}
+
+/**
+ * Convierte el archivo de preguntas en un catálogo con IDs.
+ * Los IDs salen del CONTENIDO (categoría, texto e imagen), no del orden: así
+ * agregar o mover preguntas no rompe las partidas guardadas.
+ */
 export function buildCatalog(source: CategoriaFuente[]): CatalogCategory[] {
-  let questionId = 1
-  let optionId = 1
+  const usados = new Set<number>()
+  const idUnico = (clave: string) => {
+    const id = hashTexto(clave)
+    if (usados.has(id)) {
+      throw new Error(`ID repetido en el banco de preguntas (${clave}). ¿Hay una pregunta duplicada?`)
+    }
+    usados.add(id)
+    return id
+  }
 
   return source.map((categoria, index) => {
     const id = index + 1
@@ -45,15 +67,20 @@ export function buildCatalog(source: CategoriaFuente[]): CatalogCategory[] {
       if (p.opciones.length < 2) {
         throw new Error(`La pregunta "${p.pregunta}" necesita al menos 2 opciones.`)
       }
+      const clave = `${categoria.nombre}|${p.pregunta}|${p.imagen ?? ''}`
       return {
-        id: questionId++,
+        id: idUnico(clave),
         categoryId: id,
         prompt: p.pregunta,
         fact: p.dato,
         image: p.imagen,
         imageAlt: p.imagenAlt,
         // La primera opción del archivo es la correcta.
-        options: p.opciones.map((label, i) => ({ id: optionId++, label, correct: i === 0 })),
+        options: p.opciones.map((label, i) => ({
+          id: idUnico(`${clave}#${label}`),
+          label,
+          correct: i === 0,
+        })),
       }
     })
     return {
@@ -86,6 +113,8 @@ function pick<T>(items: T[], random: RandomFn): T {
 }
 
 export interface GameSession {
+  /** Identificador único y estable de la partida (se usa también en el ranking). */
+  runId: string
   rules: Rules
   catalog: CatalogCategory[]
   categories: Category[]
@@ -116,6 +145,7 @@ export function createSession(
     throw new Error('Todavía no hay preguntas cargadas.')
   }
   return {
+    runId: nuevoId(random),
     rules,
     catalog: catalog.filter((category) => category.questions.length > 0),
     categories,
@@ -129,8 +159,21 @@ export function createSession(
   }
 }
 
+/** UUID v4 (formato que exige la base del ranking). */
+function nuevoId(random: RandomFn): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.floor(random() * 16)
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  })
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 /** Gira la ruleta: elige categoría y pregunta para la próxima ronda. */
-export function spinRound(session: GameSession, now: number = Date.now()): Round {
+export function spinRound(session: GameSession, now: number = ahora()): Round {
   if (session.roundsPlayed >= session.rules.totalRounds) {
     throw new Error('La partida ya terminó.')
   }
@@ -181,7 +224,7 @@ export function spinRound(session: GameSession, now: number = Date.now()): Round
  * Arranca el reloj de la pregunta cuando realmente se muestra (después de la
  * animación de la ruleta), para que el jugador tenga el tiempo completo.
  */
-export function startQuestionTimer(session: GameSession, now: number = Date.now()): Round | null {
+export function startQuestionTimer(session: GameSession, now: number = ahora()): Round | null {
   const current = session.current
   if (!current || current.answered) {
     return null
@@ -203,7 +246,7 @@ export function startQuestionTimer(session: GameSession, now: number = Date.now(
 export function answerRound(
   session: GameSession,
   optionId: number | null,
-  now: number = Date.now(),
+  now: number = ahora(),
 ): AnswerResult {
   const current = session.current
   if (!current || current.answered) {
@@ -249,7 +292,9 @@ export function answerRound(
 
 /** Versión serializable de una partida en curso (para guardarla en el navegador). */
 export interface SessionSnapshot {
-  version: 1
+  /** 2: IDs de preguntas estables (por contenido). */
+  version: 2
+  runId: string
   rules: Rules
   usedQuestionIds: number[]
   roundsPlayed: number
@@ -267,13 +312,14 @@ export interface SessionSnapshot {
 export function snapshotSession(session: GameSession): SessionSnapshot {
   const current = session.current
   return {
-    version: 1,
+    version: 2,
     rules: { ...session.rules },
     usedQuestionIds: [...session.usedQuestionIds],
     roundsPlayed: session.roundsPlayed,
     correctAnswers: session.correctAnswers,
     totalAnswerMs: session.totalAnswerMs,
     history: [...session.history],
+    runId: session.runId,
     current: current
       ? {
           round: current.round,
@@ -350,7 +396,7 @@ function restaurar(
   }
   const snap = snapshot as SessionSnapshot
   if (
-    snap.version !== 1 ||
+    snap.version !== 2 ||
     !snap.rules ||
     !mismasReglas(snap.rules, rules) ||
     !Array.isArray(snap.history) ||
@@ -380,6 +426,10 @@ function restaurar(
   session.correctAnswers = snap.correctAnswers
   session.totalAnswerMs = snap.totalAnswerMs
   session.history = [...snap.history]
+  // Partidas guardadas sin id válido reciben uno nuevo.
+  if (typeof snap.runId === 'string' && UUID.test(snap.runId)) {
+    session.runId = snap.runId
+  }
 
   const current = snap.current
   if (current && typeof current === 'object') {

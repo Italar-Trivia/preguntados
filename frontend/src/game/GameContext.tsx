@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { CATEGORIAS } from '../data/preguntas'
-import { registrarPartida } from '../ranking/ranking'
+import { registrarPartida, type ResultadoRegistro } from '../ranking/ranking'
 import type { Usuario } from '../session/SessionContext'
 import { GAME_RULES } from './config'
 import {
@@ -44,8 +44,8 @@ interface GameContextValue {
   result: GameResult | null
   results: boolean[]
   error: string | null
-  /** Puesto obtenido en el ranking por la última partida (null si no entró). */
-  rankingPosition: number | null
+  /** Resultado de guardar la última partida en el ranking (null mientras no hay). */
+  rankingResult: ResultadoRegistro | null
   /** true mientras se guarda la partida en el ranking y se calcula el puesto. */
   rankingPending: boolean
   /** Partida en curso que se puede retomar (null si no hay). */
@@ -99,7 +99,7 @@ export function GameProvider({ usuario, children }: GameProviderProps) {
   const [result, setResult] = useState<GameResult | null>(null)
   const [results, setResults] = useState<boolean[]>(() => initialSession?.history ?? [])
   const [error, setError] = useState<string | null>(null)
-  const [rankingPosition, setRankingPosition] = useState<number | null>(null)
+  const [rankingResult, setRankingResult] = useState<ResultadoRegistro | null>(null)
   const [rankingPending, setRankingPending] = useState(false)
   /** Contador de partidas terminadas, para ignorar respuestas viejas del ranking. */
   const partidaRef = useRef(0)
@@ -127,40 +127,62 @@ export function GameProvider({ usuario, children }: GameProviderProps) {
     const finalResult = finishSession(session)
     // Se descarta la sesión para que la partida no se registre dos veces.
     sessionRef.current = null
-    if (clave) {
-      borrarPartida(clave)
-    }
     setSavedProgress(null)
 
-    setRankingPosition(null)
+    setRankingResult(null)
     setResult(finalResult)
-    if (usuario) {
-      // El ranking puede estar en un servidor: la posición llega cuando responde.
-      // (Si no hay conexión, la partida queda en cola y se envía después.)
-      const partida = ++partidaRef.current
-      setRankingPending(true)
-      void registrarPartida({
-        nombre: usuario.nombre,
-        apellido: usuario.apellido,
-        aciertos: finalResult.correctAnswers,
-        total: finalResult.totalRounds,
-        tiempoMs: finalResult.totalMs,
-      }).then((posicion) => {
-        // Solo si el jugador no empezó otra partida mientras tanto.
-        if (partidaRef.current === partida) {
-          setRankingPosition(posicion)
+    setPhase('result')
+    if (!usuario) {
+      return
+    }
+    // El ranking puede estar en un servidor: el resultado llega cuando responde.
+    // La partida guardada en el navegador se borra recién cuando quedó a salvo
+    // (en el ranking o en la cola local); si no, se conserva para reintentar.
+    const partida = ++partidaRef.current
+    const actual = partidaRef
+    setRankingPending(true)
+    const conservarPartida = () => {
+      if (actual.current === partida) {
+        sessionRef.current = session
+        setSavedProgress(progressOf(session))
+      }
+    }
+    registrarPartida({
+      id: session.runId,
+      nombre: usuario.nombre,
+      apellido: usuario.apellido,
+      aciertos: finalResult.correctAnswers,
+      total: finalResult.totalRounds,
+      tiempoMs: finalResult.totalMs,
+    })
+      .then((registro) => {
+        if (registro.estado === 'error') {
+          conservarPartida()
+        } else if (clave) {
+          borrarPartida(clave)
+        }
+        if (actual.current === partida) {
+          setRankingResult(registro)
+        }
+      })
+      .catch(() => {
+        conservarPartida()
+        if (actual.current === partida) {
+          setError('No se pudo guardar tu partida en el ranking. Probá de nuevo desde "Seguir jugando".')
+        }
+      })
+      .finally(() => {
+        if (actual.current === partida) {
           setRankingPending(false)
         }
       })
-    }
-    setPhase('result')
   }, [clave, usuario])
 
   const startGame = useCallback(() => {
     setAnswer(null)
     setResult(null)
     setError(null)
-    setRankingPosition(null)
+    setRankingResult(null)
     // Descarta la posición de la partida anterior si todavía no había llegado.
     partidaRef.current++
     setRankingPending(false)
@@ -258,7 +280,7 @@ export function GameProvider({ usuario, children }: GameProviderProps) {
     setAnswer(null)
     setResult(null)
     setError(null)
-    setRankingPosition(null)
+    setRankingResult(null)
     setPhase('home')
   }, [])
 
@@ -272,7 +294,7 @@ export function GameProvider({ usuario, children }: GameProviderProps) {
       result,
       results,
       error,
-      rankingPosition,
+      rankingResult,
       rankingPending,
       savedProgress,
       startGame,
@@ -293,7 +315,7 @@ export function GameProvider({ usuario, children }: GameProviderProps) {
       result,
       results,
       error,
-      rankingPosition,
+      rankingResult,
       rankingPending,
       savedProgress,
       startGame,

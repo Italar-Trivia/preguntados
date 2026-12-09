@@ -105,6 +105,7 @@ export function formatearTiempo(ms: number): string {
   return min > 0 ? `${min}:${String(seg).padStart(2, '0')}` : `${seg} s`
 }
 
+
 /* ------------------------------------------------------- almacenamiento local */
 
 function leer(clave: string): string | null {
@@ -115,19 +116,58 @@ function leer(clave: string): string | null {
   }
 }
 
-function escribir(clave: string, lista: RankingEntry[]) {
+/** Escribe una lista en localStorage. Devuelve false si no se pudo guardar. */
+function escribir(clave: string, lista: RankingEntry[]): boolean {
   try {
     if (lista.length) {
       window.localStorage.setItem(clave, JSON.stringify(lista))
     } else {
       window.localStorage.removeItem(clave)
     }
+    return true
   } catch {
-    // Sin storage los datos viven solo mientras la pestaña esté abierta.
+    return false
   }
 }
 
-const leerPendientes = () => parsearLista(leer(PENDIENTES_KEY))
+/**
+ * Cola de partidas pendientes de envío. Vive en localStorage (sobrevive a
+ * cerrar la app); si el navegador no deja escribir, queda al menos en memoria
+ * mientras la pestaña esté abierta.
+ */
+let colaEnMemoria: RankingEntry[] = []
+
+function leerPendientes(): RankingEntry[] {
+  const guardadas = parsearLista(leer(PENDIENTES_KEY))
+  const ids = new Set(guardadas.map((e) => e.id))
+  return [...guardadas, ...colaEnMemoria.filter((e) => !ids.has(e.id))]
+}
+
+/** Guarda la cola. Devuelve false si solo pudo quedar en memoria. */
+function guardarPendientes(lista: RankingEntry[]): boolean {
+  const ok = escribir(PENDIENTES_KEY, lista)
+  colaEnMemoria = ok ? [] : lista
+  return ok
+}
+
+const quitarDeCola = (id: string) => guardarPendientes(quitarEntrada(leerPendientes(), id))
+
+/* ------------------------------------------------------------ exclusión */
+
+let cadena: Promise<unknown> = Promise.resolve()
+
+/**
+ * Ejecuta las operaciones del ranking de a una (envíos, refrescos y acciones
+ * del admin), también entre pestañas cuando el navegador soporta Web Locks.
+ * Así un refresco viejo no pisa un borrado y dos pestañas no envían a la vez.
+ */
+function enExclusion<T>(tarea: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
+  const ejecutar = locks ? () => locks.request('preguntados-ranking', tarea) : tarea
+  const resultado = cadena.then(ejecutar, ejecutar)
+  cadena = resultado.catch(() => undefined)
+  return resultado
+}
 
 /* -------------------------------------------------------------- Supabase */
 
@@ -135,6 +175,10 @@ const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL ?? '').trim().replace(/\
 const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim()
 /** PIN solo para el modo local; con Supabase se valida en la base. */
 const PIN_LOCAL = (import.meta.env.VITE_ADMIN_PIN ?? '').trim()
+/** Plazo máximo de cada pedido al servidor. */
+export const TIMEOUT_MS = 10_000
+/** Cada cuánto se reintenta enviar la cola mientras haya pendientes. */
+const REINTENTO_MS = 20_000
 
 /** true si el ranking es compartido (Supabase configurado). */
 export const RANKING_ONLINE = Boolean(SUPABASE_URL && SUPABASE_KEY)
@@ -159,69 +203,110 @@ const aEntrada = (f: FilaRemota): RankingEntry => ({
   fecha: f.fecha,
 })
 
-async function api(ruta: string, init: RequestInit = {}): Promise<Response> {
-  const respuesta = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
-    ...init,
-    headers: {
-      apikey: SUPABASE_KEY,
-      'Content-Type': 'application/json',
-      ...init.headers,
-    },
-  })
-  return respuesta
+interface Respuesta {
+  status: number
+  ok: boolean
+  /** Cuerpo ya leído (dentro del mismo plazo que el pedido). */
+  cuerpo: unknown
 }
+
+/** Pedido a la API REST de Supabase con plazo máximo. Lanza error si no hay respuesta. */
+async function api(ruta: string, init: RequestInit = {}): Promise<Respuesta> {
+  const controlador = new AbortController()
+  const plazo = setTimeout(() => controlador.abort(), TIMEOUT_MS)
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+      ...init,
+      signal: controlador.signal,
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...init.headers },
+    })
+    const texto = await r.text()
+    let cuerpo: unknown = null
+    try {
+      cuerpo = texto ? JSON.parse(texto) : null
+    } catch {
+      cuerpo = texto
+    }
+    return { status: r.status, ok: r.ok, cuerpo }
+  } finally {
+    clearTimeout(plazo)
+  }
+}
+
+/** Código de error de Postgres/PostgREST que viene en el cuerpo de la respuesta. */
+function codigoError(cuerpo: unknown): string {
+  return cuerpo && typeof cuerpo === 'object' && 'code' in cuerpo
+    ? String((cuerpo as { code: unknown }).code)
+    : ''
+}
+
+/**
+ * Errores que significan "este dato nunca va a ser aceptado": no tiene sentido
+ * reintentar. (Restricción CHECK, valor nulo, formato inválido, texto largo.)
+ */
+const RECHAZOS_DEFINITIVOS = new Set(['23514', '23502', '22P02', '22001'])
 
 async function descargarTop(): Promise<RankingEntry[]> {
   const r = await api(
     `ranking?select=id,nombre,apellido,aciertos,total,tiempo_ms,fecha` +
       `&order=aciertos.desc,tiempo_ms.asc,fecha.asc&limit=${RANKING_MAX}`,
   )
-  if (!r.ok) {
+  if (!r.ok || !Array.isArray(r.cuerpo)) {
     throw new Error(`Error ${r.status} al leer el ranking`)
   }
-  const filas = (await r.json()) as FilaRemota[]
-  return filas.map(aEntrada).filter(esEntradaValida)
+  return (r.cuerpo as FilaRemota[]).map(aEntrada).filter(esEntradaValida)
 }
 
-/** Envía una partida. Devuelve true si quedó guardada (o ya estaba). */
-async function enviar(e: RankingEntry): Promise<boolean> {
-  const r = await api('ranking', {
-    method: 'POST',
-    headers: { Prefer: 'return=minimal' },
-    body: JSON.stringify({
-      id: e.id,
-      nombre: e.nombre,
-      apellido: e.apellido,
-      aciertos: e.aciertos,
-      total: e.total,
-      tiempo_ms: Math.round(e.tiempoMs),
-    }),
-  })
-  // 409 = ya existía ese id (un reintento de algo que sí se había guardado).
-  if (r.ok || r.status === 409) {
-    return true
+type ResultadoEnvio = 'guardada' | 'rechazada' | 'reintentar'
+
+/** Envía una partida y clasifica la respuesta. */
+async function enviar(e: RankingEntry): Promise<ResultadoEnvio> {
+  let r: Respuesta
+  try {
+    r = await api('ranking', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        id: e.id,
+        nombre: e.nombre,
+        apellido: e.apellido,
+        aciertos: e.aciertos,
+        total: e.total,
+        tiempo_ms: Math.round(e.tiempoMs),
+        // Momento en que terminó la partida (la fecha oficial la pone el servidor).
+        jugada_en: e.fecha,
+      }),
+    })
+  } catch {
+    return 'reintentar' // Sin conexión o sin respuesta a tiempo.
   }
-  // 400 = la base rechazó el dato (inválido): no tiene sentido reintentarlo.
-  if (r.status === 400) {
-    console.warn('El ranking rechazó una partida inválida', e)
-    return true
+  if (r.ok) {
+    return 'guardada'
   }
-  return false
+  const codigo = codigoError(r.cuerpo)
+  // Ya existía ese id: era un reintento de algo que sí se había guardado.
+  if (r.status === 409 && codigo === '23505') {
+    return 'guardada'
+  }
+  if (r.status === 400 && RECHAZOS_DEFINITIVOS.has(codigo)) {
+    console.warn('El ranking rechazó una partida inválida', codigo, e)
+    return 'rechazada'
+  }
+  // 429 (demasiadas partidas seguidas), 5xx u otros: se reintenta más tarde.
+  return 'reintentar'
 }
 
-/** Intenta enviar las partidas que quedaron en cola. */
+/**
+ * Intenta enviar las partidas en cola. Una partida rechazada no frena a las
+ * demás; un problema de conexión sí (se reintenta en el próximo ciclo).
+ */
 async function enviarPendientes(): Promise<void> {
   for (const pendiente of leerPendientes()) {
-    let ok = false
-    try {
-      ok = await enviar(pendiente)
-    } catch {
-      ok = false
+    const resultado = await enviar(pendiente)
+    if (resultado === 'reintentar') {
+      return
     }
-    if (!ok) {
-      return // Sin conexión: se reintenta en el próximo refresco.
-    }
-    escribir(PENDIENTES_KEY, quitarEntrada(leerPendientes(), pendiente.id))
+    quitarDeCola(pendiente.id)
   }
 }
 
@@ -231,7 +316,7 @@ export interface EstadoRanking {
   entradas: RankingEntry[]
   /** true mientras se carga por primera vez. */
   cargando: boolean
-  /** Mensaje si no se pudo conectar (se muestran los datos que haya). */
+  /** Mensaje si no se pudo leer o enviar (se muestran los datos que haya). */
   error: string | null
   /** Partidas guardadas en este dispositivo que todavía no se pudieron enviar. */
   pendientes: number
@@ -245,8 +330,11 @@ let estado: EstadoRanking = {
 }
 /** Último top descargado de la base (sin las pendientes). */
 let remoto: RankingEntry[] = []
+/** Si la última lectura del ranking funcionó (para saber si el puesto es confiable). */
+let ultimaLecturaOk = !RANKING_ONLINE
 const listeners = new Set<() => void>()
 let intervalo: number | undefined
+let reintentos: number | undefined
 
 function actualizar(cambios: Partial<EstadoRanking>) {
   estado = { ...estado, ...cambios }
@@ -258,29 +346,62 @@ export function obtenerEstadoRanking(): EstadoRanking {
   return estado
 }
 
-/** Vuelve a leer el ranking (de la base o del navegador). */
-export async function refrescarRanking(): Promise<void> {
+/** Envía la cola y lee el top. Debe correr dentro de enExclusion. */
+async function refrescarSinBloqueo(): Promise<void> {
   if (!RANKING_ONLINE) {
     actualizar({ entradas: parsearRanking(leer(STORAGE_KEY)) })
     return
   }
   await enviarPendientes()
   const pendientes = leerPendientes()
+  let lecturaOk = true
   try {
     remoto = await descargarTop()
-    actualizar({
-      entradas: unirRankings(remoto, pendientes),
-      cargando: false,
-      error: null,
-      pendientes: pendientes.length,
-    })
   } catch {
-    actualizar({
-      entradas: unirRankings(remoto, pendientes),
-      cargando: false,
-      error: 'No se pudo conectar con el ranking. Se reintenta automáticamente.',
-      pendientes: pendientes.length,
-    })
+    lecturaOk = false
+  }
+  ultimaLecturaOk = lecturaOk
+  const error = !lecturaOk
+    ? 'No se pudo conectar con el ranking. Se reintenta automáticamente.'
+    : pendientes.length
+      ? 'Hay partidas de este dispositivo sin enviar. Se reintenta automáticamente.'
+      : null
+  actualizar({
+    entradas: unirRankings(remoto, pendientes),
+    cargando: false,
+    error,
+    pendientes: pendientes.length,
+  })
+  programarReintentos()
+}
+
+/** Vuelve a leer el ranking (de la base o del navegador). */
+export function refrescarRanking(): Promise<void> {
+  return enExclusion(refrescarSinBloqueo)
+}
+
+/**
+ * Mientras haya partidas en cola, se reintenta solo cada cierto tiempo y
+ * apenas vuelve la conexión, aunque nadie esté mirando el ranking.
+ */
+function programarReintentos() {
+  if (!RANKING_ONLINE || typeof window === 'undefined') {
+    return
+  }
+  const hayPendientes = leerPendientes().length > 0
+  if (hayPendientes && reintentos === undefined) {
+    reintentos = window.setInterval(() => void refrescarRanking(), REINTENTO_MS)
+  } else if (!hayPendientes && reintentos !== undefined) {
+    window.clearInterval(reintentos)
+    reintentos = undefined
+  }
+}
+
+if (RANKING_ONLINE && typeof window !== 'undefined') {
+  window.addEventListener('online', () => void refrescarRanking())
+  if (leerPendientes().length) {
+    // Quedaron partidas de una sesión anterior: se intentan enviar al abrir.
+    void refrescarRanking()
   }
 }
 
@@ -292,7 +413,7 @@ export function suscribirRanking(listener: () => void): () => void {
       intervalo = window.setInterval(() => void refrescarRanking(), REFRESCO_MS)
     }
   }
-  // En modo local, si otra pestaña modifica el ranking, se refresca.
+  // Si otra pestaña modifica el ranking o la cola, se refresca.
   const onStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEY || event.key === PENDIENTES_KEY) {
       void refrescarRanking()
@@ -321,28 +442,65 @@ function generarId(): string {
 }
 
 /**
- * Guarda una partida terminada y devuelve la posición obtenida (o null).
- * Con Supabase, la partida se guarda primero en la cola local, así nunca se
- * pierde aunque no haya conexión en ese momento.
+ * Resultado de registrar una partida:
+ * - guardada:  quedó en el ranking (servidor, o navegador en modo local).
+ * - pendiente: no hubo conexión; quedó en cola en este dispositivo y se envía sola.
+ * - error:     no se pudo guardar en ningún lado (o el servidor la rechazó).
  */
-export async function registrarPartida(
-  datos: Omit<RankingEntry, 'id' | 'fecha'>,
-): Promise<number | null> {
-  const entrada: RankingEntry = { ...datos, id: generarId(), fecha: new Date().toISOString() }
+export interface ResultadoRegistro {
+  id: string
+  estado: 'guardada' | 'pendiente' | 'error'
+  /** Puesto en el top (provisional si está pendiente); null si no entró o no se sabe. */
+  posicion: number | null
+  /** false si no se pudo leer el ranking para calcular el puesto. */
+  posicionConocida: boolean
+}
+
+/**
+ * Guarda una partida terminada. Con Supabase, la partida entra primero a la
+ * cola local, así no se pierde aunque no haya conexión en ese momento.
+ */
+export function registrarPartida(
+  datos: Omit<RankingEntry, 'id' | 'fecha'> & { id?: string },
+): Promise<ResultadoRegistro> {
+  // Con un id estable (el de la partida), reintentar nunca duplica: la base
+  // responde "ya existe" y se toma como guardada.
+  const entrada: RankingEntry = {
+    ...datos,
+    id: datos.id ?? generarId(),
+    fecha: new Date().toISOString(),
+  }
 
   if (!RANKING_ONLINE) {
     // Se relee el storage por si otra pestaña guardó partidas.
     const { ranking, posicion } = insertarEnRanking(parsearRanking(leer(STORAGE_KEY)), entrada)
-    escribir(STORAGE_KEY, ranking)
+    const ok = escribir(STORAGE_KEY, ranking)
     actualizar({ entradas: ranking })
-    return posicion
+    return Promise.resolve({
+      id: entrada.id,
+      estado: ok ? 'guardada' : 'error',
+      posicion,
+      posicionConocida: true,
+    })
   }
 
-  escribir(PENDIENTES_KEY, [...leerPendientes(), entrada])
-  await refrescarRanking()
-  // Posición dentro del top que se ve (incluye la cola si no hubo conexión).
-  const index = estado.entradas.findIndex((e) => e.id === entrada.id)
-  return index >= 0 ? index + 1 : null
+  return enExclusion(async () => {
+    const persistida = guardarPendientes([...leerPendientes(), entrada])
+    const envio = await enviar(entrada)
+    if (envio !== 'reintentar') {
+      quitarDeCola(entrada.id)
+    }
+    await refrescarSinBloqueo()
+    const index = estado.entradas.findIndex((e) => e.id === entrada.id)
+    const estadoFinal: ResultadoRegistro['estado'] =
+      envio === 'guardada' ? 'guardada' : envio === 'rechazada' || !persistida ? 'error' : 'pendiente'
+    return {
+      id: entrada.id,
+      estado: estadoFinal,
+      posicion: index >= 0 ? index + 1 : null,
+      posicionConocida: index >= 0 || ultimaLecturaOk,
+    }
+  })
 }
 
 /* ----------------------------------------------------------- administración */
@@ -356,14 +514,13 @@ export const MENSAJES_ADMIN: Record<Exclude<ResultadoAdmin, 'ok'>, string> = {
   sin_conexion: 'No se pudo conectar con el servidor. Probá de nuevo.',
 }
 
+const RESULTADOS_VALIDOS = new Set<string>(['ok', 'incorrecto', 'bloqueado', 'sin_pin'])
+
 async function rpc(funcion: string, params: Record<string, unknown>): Promise<ResultadoAdmin> {
   try {
     const r = await api(`rpc/${funcion}`, { method: 'POST', body: JSON.stringify(params) })
-    if (!r.ok) {
-      return 'sin_conexion'
-    }
-    const valor = (await r.json()) as string
-    return valor in MENSAJES_ADMIN || valor === 'ok' ? (valor as ResultadoAdmin) : 'sin_conexion'
+    const valor = String(r.cuerpo)
+    return r.ok && RESULTADOS_VALIDOS.has(valor) ? (valor as ResultadoAdmin) : 'sin_conexion'
   } catch {
     return 'sin_conexion'
   }
@@ -381,31 +538,41 @@ export async function verificarPin(pin: string): Promise<ResultadoAdmin> {
 }
 
 /** Quita una partida del ranking (uso del administrador). */
-export async function eliminarEntrada(id: string, pin: string): Promise<ResultadoAdmin> {
+export function eliminarEntrada(id: string, pin: string): Promise<ResultadoAdmin> {
   if (!RANKING_ONLINE) {
     const ranking = quitarEntrada(parsearRanking(leer(STORAGE_KEY)), id)
     escribir(STORAGE_KEY, ranking)
     actualizar({ entradas: ranking })
-    return 'ok'
+    return Promise.resolve('ok')
   }
-  // También se quita de la cola local, por si todavía no se había enviado.
-  escribir(PENDIENTES_KEY, quitarEntrada(leerPendientes(), id))
-  const resultado = await rpc('ranking_admin_borrar', { p_pin: pin.trim(), p_id: id })
-  await refrescarRanking()
-  return resultado
+  return enExclusion(async () => {
+    const resultado = await rpc('ranking_admin_borrar', { p_pin: pin.trim(), p_id: id })
+    // Solo si el servidor confirmó: también se saca de la cola local (si no se había enviado).
+    if (resultado === 'ok') {
+      quitarDeCola(id)
+    }
+    await refrescarSinBloqueo()
+    return resultado
+  })
 }
 
 /** Borra todo el ranking (uso del administrador). */
-export async function reiniciarRanking(pin: string): Promise<ResultadoAdmin> {
+export function reiniciarRanking(pin: string): Promise<ResultadoAdmin> {
   if (!RANKING_ONLINE) {
     escribir(STORAGE_KEY, [])
     actualizar({ entradas: [] })
-    return 'ok'
+    return Promise.resolve('ok')
   }
-  escribir(PENDIENTES_KEY, [])
-  const resultado = await rpc('ranking_admin_reiniciar', { p_pin: pin.trim() })
-  await refrescarRanking()
-  return resultado
+  return enExclusion(async () => {
+    const resultado = await rpc('ranking_admin_reiniciar', { p_pin: pin.trim() })
+    // Solo si el servidor confirmó. Las partidas que otros dispositivos tengan en
+    // cola de antes del reinicio las rechaza la base (jugadas antes del reinicio).
+    if (resultado === 'ok') {
+      guardarPendientes([])
+    }
+    await refrescarSinBloqueo()
+    return resultado
+  })
 }
 
 /** true si el admin puede entrar (hay PIN local o se valida en la base). */

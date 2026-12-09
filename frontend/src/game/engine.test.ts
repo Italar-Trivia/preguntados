@@ -84,6 +84,40 @@ describe('guardar y retomar partida', () => {
     }
   })
 
+  it('agregar o reordenar preguntas no rompe la partida guardada', () => {
+    const session = play([true, false])
+    spinRound(session)
+    startQuestionTimer(session)
+    const snap = JSON.parse(JSON.stringify(snapshotSession(session)))
+    // Banco nuevo: preguntas en otro orden y una pregunta agregada al principio.
+    const reordenado = CATEGORIAS.map((c) => ({ ...c, preguntas: [...c.preguntas].reverse() }))
+    reordenado[0] = {
+      ...reordenado[0],
+      preguntas: [
+        { pregunta: 'Pregunta nueva', opciones: ['a', 'b', 'c', 'd'], dato: 'x' },
+        ...reordenado[0].preguntas,
+      ],
+    }
+    const restored = restoreSession(buildCatalog(reordenado), RULES, snap)!
+    expect(restored.current).not.toBeNull()
+    expect(restored.current!.question.prompt).toBe(session.current!.question.prompt)
+    expect([...restored.usedQuestionIds]).toEqual([...session.usedQuestionIds])
+    expect(restored.runId).toBe(session.runId)
+  })
+
+  it('si vuelve con el tiempo vencido, cuenta el tiempo completo una sola vez', () => {
+    const session = createSession(catalog, RULES)
+    const t0 = Date.now()
+    spinRound(session, t0)
+    startQuestionTimer(session, t0)
+    const restored = roundTrip(session)!
+    const tarde = answerRound(restored, null, t0 + 60_000)
+    expect(tarde.timedOut).toBe(true)
+    expect(restored.totalAnswerMs).toBe(RULES.questionSeconds * 1000)
+    expect(() => answerRound(restored, null, t0 + 61_000)).toThrow()
+    expect(restored.totalAnswerMs).toBe(RULES.questionSeconds * 1000)
+  })
+
   it('descarta la ronda guardada si cambiaron las opciones de la pregunta', () => {
     const session = createSession(catalog, RULES)
     spinRound(session)

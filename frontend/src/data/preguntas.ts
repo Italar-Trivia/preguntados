@@ -55,7 +55,7 @@ const ILUSTRACION = '/preguntas/ilustraciones'
 
 const DEPORTES: PreguntaFuente[] = [
   {
-    pregunta: '¿Cuántos jugadores por equipo arrancan un partido de fútbol de once?',
+    pregunta: '¿Cuántos jugadores puede tener como máximo un equipo de fútbol dentro de la cancha?',
     opciones: ['11', '10', '9', '12'],
     dato: 'Diez jugadores de campo más el arquero.',
   },
@@ -207,7 +207,7 @@ const DEPORTES: PreguntaFuente[] = [
   {
     pregunta: '¿En qué deporte compiten Los Murciélagos, campeones mundiales?',
     opciones: ['Fútbol para ciegos', 'Básquet en silla de ruedas', 'Rugby', 'Handball'],
-    dato: 'Fueron campeones del mundo en 2002 y 2006.',
+    dato: 'Ganaron varios Mundiales; el primero, en 2002.',
   },
 ]
 
@@ -285,7 +285,7 @@ const CULTURA_GENERAL: PreguntaFuente[] = [
     dato: 'Lo desarrolló en la policía de La Plata a fines del siglo XIX.',
   },
   {
-    pregunta: '¿Qué cirujano argentino desarrolló el bypass coronario?',
+    pregunta: '¿Qué cirujano argentino desarrolló la técnica de bypass aortocoronario con vena safena?',
     opciones: ['René Favaloro', 'Bernardo Houssay', 'Arturo Illia', 'Ramón Carrillo'],
     dato: 'Lo hizo en la Cleveland Clinic de Estados Unidos, en 1967.',
   },
@@ -626,7 +626,7 @@ const CIENCIA: PreguntaFuente[] = [
     imagenAlt: 'Planeta a identificar',
   },
   {
-    pregunta: '¿Qué hace falta para que se forme un arcoíris?',
+    pregunta: '¿Qué hace falta para que se forme un arcoíris durante el día?',
     opciones: ['Sol y gotas de agua en el aire', 'Viento fuerte', 'Nubes de tormenta sin sol', 'Que sea de noche'],
     dato: 'Las gotas descomponen la luz del sol en sus colores, como un prisma.',
     imagen: `${ILUSTRACION}/i03.svg`,
@@ -769,7 +769,7 @@ const MUSICA: PreguntaFuente[] = [
     dato: 'Mide alrededor de dos metros y suele tocarse de pie.',
   },
   {
-    pregunta: '¿Qué ex Beatle canta la canción "Imagine"?',
+    pregunta: '¿Qué exintegrante de The Beatles canta "Imagine"?',
     opciones: ['John Lennon', 'Paul McCartney', 'Bob Dylan', 'Elton John'],
     dato: 'Se publicó en 1971 y Yoko Ono figura como coautora.',
   },

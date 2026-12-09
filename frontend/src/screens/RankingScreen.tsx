@@ -19,14 +19,14 @@ const fechaCorta = new Intl.DateTimeFormat('es-AR', {
 const MEDALLAS = ['text-led', 'text-[#d9dde3]', 'text-[#d48a4a]']
 
 export function RankingScreen() {
-  const { goHome, showAdmin, rankingPosition, result } = useGame()
+  const { goHome, showAdmin, rankingResult, result } = useGame()
   const { entradas: ranking, cargando, error, pendientes } = useSyncExternalStore(
     suscribirRanking,
     obtenerEstadoRanking,
     obtenerEstadoRanking,
   )
   // Se resalta la fila de la partida recién jugada.
-  const resaltada = result && rankingPosition ? rankingPosition - 1 : -1
+  const resaltada = result && rankingResult ? rankingResult.id : null
 
   return (
     <section className="screen flex w-full max-w-3xl flex-col items-center gap-4">
@@ -69,9 +69,9 @@ export function RankingScreen() {
                     key={entrada.id}
                     className={cn(
                       'border-t border-line',
-                      index === resaltada && 'bg-led/15',
+                      entrada.id === resaltada && 'bg-led/15',
                     )}
-                    aria-current={index === resaltada ? 'true' : undefined}
+                    aria-current={entrada.id === resaltada ? 'true' : undefined}
                   >
                     <td
                       className={cn(

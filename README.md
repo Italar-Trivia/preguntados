@@ -57,15 +57,24 @@ todos los dispositivos ven el mismo y no se pierde al cerrar o recargar.
   funciones del administrador). Se ejecuta una vez en el SQL Editor de Supabase.
 - El **PIN del admin se valida en la base** (guardado con hash); no viaja en el
   JavaScript. Para cambiarlo, ejecutá en el SQL Editor la línea que indica el
-  encabezado de `esquema.sql`. Más de 10 intentos fallidos en 10 minutos bloquean
-  el acceso un rato.
+  encabezado de `esquema.sql`. Más de 10 intentos fallidos desde una misma IP (o 100
+  en total) en 10 minutos bloquean el acceso un rato.
 - Si un dispositivo se queda sin internet al terminar una partida, el resultado se
   guarda en ese navegador y se envía solo cuando vuelve la conexión.
 - Sin `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` (por ejemplo en desarrollo), la
   app usa un ranking local en el navegador y el PIN de `VITE_ADMIN_PIN`.
+- Cada partida tiene un id estable: reenviarla nunca la duplica. La partida
+  guardada en el navegador se borra recién cuando quedó a salvo.
+- Después de "Reiniciar ranking", la base rechaza partidas jugadas antes del
+  reinicio que hayan quedado en cola en algún dispositivo.
 - Límite conocido: como cualquiera puede registrar partidas desde el navegador,
-  alguien con conocimientos técnicos podría cargar un puntaje falso. La base valida
-  rangos (aciertos ≤ total, tiempo ≤ 15 s por pregunta) y el admin puede borrarlo.
+  alguien con conocimientos técnicos podría cargar un puntaje falso. La base exige
+  30 preguntas, entre 0,3 s y 15 s por pregunta, pone la fecha ella misma, frena al
+  mismo jugador por un minuto y corta cargas masivas; el admin puede borrar el resto.
+  Para eliminarlo del todo haría falta un backend que valide cada ronda.
+- Verificación de la base real (permisos, reglas, PIN):
+  `node supabase/verificar.mjs` con `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `ADMIN_PIN`
+  definidos (suma 2 intentos fallidos de PIN).
 
 ### Netlify
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ahora } from './reloj'
 
 /**
  * Milisegundos restantes hasta `expiresAt`. Cuando `enabled` pasa a false el
@@ -6,14 +7,14 @@ import { useEffect, useState } from 'react'
  * corriendo mientras se muestra la respuesta).
  */
 export function useCountdown(expiresAt: string | undefined, enabled: boolean): number {
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useState(() => ahora())
 
   useEffect(() => {
     if (!enabled) {
       return
     }
 
-    const interval = window.setInterval(() => setNow(Date.now()), 100)
+    const interval = window.setInterval(() => setNow(ahora()), 100)
     return () => window.clearInterval(interval)
   }, [enabled, expiresAt])
 
