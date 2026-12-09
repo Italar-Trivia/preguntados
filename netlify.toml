@@ -1,0 +1,9 @@
+# App estática: Netlify solo compila el frontend y publica la carpeta dist.
+# No hay backend, funciones ni base de datos.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
