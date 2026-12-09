@@ -45,9 +45,11 @@ jobs:
         env:
           # La app se sirve en https://<usuario>.github.io/<repositorio>/
           BASE_PATH: /${{ github.event.repository.name }}/
-          # PIN del panel de administración (secreto ADMIN_PIN del repo).
-          # Si no está cargado, el panel queda deshabilitado.
-          VITE_ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
+          # Ranking compartido (Supabase). Son datos públicos por diseño: se
+          # cargan como variables del repo (Settings → Secrets and variables →
+          # Actions → Variables). El PIN del admin vive en la base, no acá.
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
 
       - name: Subir el sitio
         uses: actions/upload-pages-artifact@v3

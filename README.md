@@ -45,11 +45,27 @@ corre los tests, compila con `BASE_PATH=/<repositorio>/` y publica en
 `https://<usuario>.github.io/<repositorio>/`.
 
 - Requiere **Settings → Pages → Source: GitHub Actions** (una sola vez).
-- PIN del admin: cargalo como secreto `ADMIN_PIN` del repositorio
-  (`gh secret set ADMIN_PIN`). Sin ese secreto, el panel de administración queda
-  deshabilitado en el sitio publicado. Ojo: como la app es estática, el PIN termina
-  dentro del JavaScript que descarga el navegador; sirve para evitar accesos casuales,
-  no es una protección fuerte.
+- El ranking compartido usa las variables del repositorio `SUPABASE_URL` y
+  `SUPABASE_ANON_KEY` (ver más abajo).
+
+## Ranking compartido (Supabase)
+
+El ranking vive en una base de datos de [Supabase](https://supabase.com), así que
+todos los dispositivos ven el mismo y no se pierde al cerrar o recargar.
+
+- Esquema: [`supabase/esquema.sql`](supabase/esquema.sql) (tabla `ranking` y
+  funciones del administrador). Se ejecuta una vez en el SQL Editor de Supabase.
+- El **PIN del admin se valida en la base** (guardado con hash); no viaja en el
+  JavaScript. Para cambiarlo, ejecutá en el SQL Editor la línea que indica el
+  encabezado de `esquema.sql`. Más de 10 intentos fallidos en 10 minutos bloquean
+  el acceso un rato.
+- Si un dispositivo se queda sin internet al terminar una partida, el resultado se
+  guarda en ese navegador y se envía solo cuando vuelve la conexión.
+- Sin `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` (por ejemplo en desarrollo), la
+  app usa un ranking local en el navegador y el PIN de `VITE_ADMIN_PIN`.
+- Límite conocido: como cualquiera puede registrar partidas desde el navegador,
+  alguien con conocimientos técnicos podría cargar un puntaje falso. La base valida
+  rangos (aciertos ≤ total, tiempo ≤ 15 s por pregunta) y el admin puede borrarlo.
 
 ### Netlify
 

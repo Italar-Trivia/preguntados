@@ -3,16 +3,19 @@ import { ArrowLeft, Lock, LogOut, ShieldCheck, Trash2 } from 'lucide-react'
 import { Button } from '../components/Button'
 import { useGame } from '../game/GameContext'
 import {
+  ADMIN_DISPONIBLE,
   eliminarEntrada,
   formatearTiempo,
-  obtenerRanking,
+  MENSAJES_ADMIN,
+  obtenerEstadoRanking,
+  RANKING_ONLINE,
   reiniciarRanking,
   suscribirRanking,
+  verificarPin,
+  type ResultadoAdmin,
 } from '../ranking/ranking'
 
-/** PIN definido en `frontend/.env.local` (VITE_ADMIN_PIN). */
-const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN ?? '').trim()
-/** Intentos fallidos permitidos antes de bloquear el formulario un rato. */
+/** Intentos fallidos permitidos (en esta pantalla) antes de bloquear el formulario un rato. */
 const MAX_INTENTOS = 5
 const BLOQUEO_MS = 30_000
 
@@ -24,13 +27,14 @@ const fechaHora = new Intl.DateTimeFormat('es-AR', {
   minute: '2-digit',
 })
 
-function PinForm({ onOk }: { onOk: () => void }) {
+function PinForm({ onOk }: { onOk: (pin: string) => void }) {
   const { showRanking } = useGame()
   const [pin, setPin] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [fallos, setFallos] = useState(0)
   const [bloqueadoHasta, setBloqueadoHasta] = useState(0)
   const [ahora, setAhora] = useState(() => Date.now())
+  const [verificando, setVerificando] = useState(false)
 
   const bloqueado = bloqueadoHasta > ahora
 
@@ -43,20 +47,27 @@ function PinForm({ onOk }: { onOk: () => void }) {
     return () => window.clearInterval(id)
   }, [bloqueado])
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (bloqueado) {
+    if (bloqueado || verificando) {
       return
     }
-    if (pin.trim() === ADMIN_PIN) {
-      onOk()
+    setVerificando(true)
+    const resultado = await verificarPin(pin)
+    setVerificando(false)
+
+    if (resultado === 'ok') {
+      onOk(pin.trim())
+      return
+    }
+    setPin('')
+    if (resultado !== 'incorrecto') {
+      setError(MENSAJES_ADMIN[resultado])
       return
     }
     const nuevosFallos = fallos + 1
-    setPin('')
     if (nuevosFallos >= MAX_INTENTOS) {
-      const hasta = Date.now() + BLOQUEO_MS
-      setBloqueadoHasta(hasta)
+      setBloqueadoHasta(Date.now() + BLOQUEO_MS)
       setAhora(Date.now())
       setFallos(0)
       setError('Demasiados intentos. Esperá 30 segundos.')
@@ -66,7 +77,7 @@ function PinForm({ onOk }: { onOk: () => void }) {
     }
   }
 
-  if (!ADMIN_PIN) {
+  if (!ADMIN_DISPONIBLE) {
     return (
       <div className="panel flex w-full max-w-md flex-col items-center gap-4 p-6 text-center sm:p-8">
         <Lock className="size-10 text-muted" aria-hidden="true" />
@@ -107,7 +118,7 @@ function PinForm({ onOk }: { onOk: () => void }) {
           autoComplete="off"
           autoFocus
           value={pin}
-          disabled={bloqueado}
+          disabled={bloqueado || verificando}
           onChange={(e) => setPin(e.target.value)}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'error-pin' : undefined}
@@ -120,8 +131,8 @@ function PinForm({ onOk }: { onOk: () => void }) {
         </p>
       ) : null}
 
-      <Button type="submit" size="md" disabled={bloqueado || !pin}>
-        Entrar
+      <Button type="submit" size="md" disabled={bloqueado || verificando || !pin}>
+        {verificando ? 'Verificando…' : 'Entrar'}
       </Button>
       <Button variant="ghost" size="md" onClick={showRanking}>
         <ArrowLeft className="size-5" aria-hidden="true" />
@@ -131,10 +142,27 @@ function PinForm({ onOk }: { onOk: () => void }) {
   )
 }
 
-function PanelAdmin({ onSalir }: { onSalir: () => void }) {
-  const ranking = useSyncExternalStore(suscribirRanking, obtenerRanking, obtenerRanking)
+function PanelAdmin({ pin, onSalir }: { pin: string; onSalir: () => void }) {
+  const { entradas: ranking, cargando } = useSyncExternalStore(
+    suscribirRanking,
+    obtenerEstadoRanking,
+    obtenerEstadoRanking,
+  )
   // Confirmación en dos pasos: id de la fila a borrar, o 'todo'.
   const [confirmando, setConfirmando] = useState<string | null>(null)
+  const [trabajando, setTrabajando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const ejecutar = async (accion: () => Promise<ResultadoAdmin>) => {
+    setTrabajando(true)
+    setError(null)
+    const resultado = await accion()
+    setTrabajando(false)
+    setConfirmando(null)
+    if (resultado !== 'ok') {
+      setError(MENSAJES_ADMIN[resultado])
+    }
+  }
 
   return (
     <section className="screen flex w-full max-w-3xl flex-col items-center gap-4">
@@ -144,13 +172,24 @@ function PanelAdmin({ onSalir }: { onSalir: () => void }) {
         </p>
         <h1 className="mt-1 text-[clamp(2rem,6vw,3.2rem)] leading-none">Gestionar ranking</h1>
         <p className="mt-2 text-sm text-muted">
-          {ranking.length} {ranking.length === 1 ? 'partida guardada' : 'partidas guardadas'}
+          {cargando
+            ? 'Cargando…'
+            : `${ranking.length} ${ranking.length === 1 ? 'partida' : 'partidas'} en el top`}
+          {RANKING_ONLINE ? ' · ranking compartido online' : ' · ranking local de este navegador'}
         </p>
       </div>
 
+      {error ? (
+        <p className="text-center text-sm text-bad" role="alert">
+          {error}
+        </p>
+      ) : null}
+
       <div className="panel w-full overflow-hidden">
         {ranking.length === 0 ? (
-          <p className="p-8 text-center text-muted">El ranking está vacío.</p>
+          <p className="p-8 text-center text-muted">
+            {cargando ? 'Cargando ranking…' : 'El ranking está vacío.'}
+          </p>
         ) : (
           <div className="max-h-[55vh] overflow-y-auto">
             <table className="w-full text-left text-sm sm:text-base">
@@ -189,13 +228,11 @@ function PanelAdmin({ onSalir }: { onSalir: () => void }) {
                           <span className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
-                              className="rounded-lg bg-bad px-2.5 py-1.5 text-xs font-bold uppercase text-white"
-                              onClick={() => {
-                                eliminarEntrada(entrada.id)
-                                setConfirmando(null)
-                              }}
+                              disabled={trabajando}
+                              className="rounded-lg bg-bad px-2.5 py-1.5 text-xs font-bold uppercase text-white disabled:opacity-60"
+                              onClick={() => void ejecutar(() => eliminarEntrada(entrada.id, pin))}
                             >
-                              Borrar
+                              {trabajando ? 'Borrando…' : 'Borrar'}
                             </button>
                             <button
                               type="button"
@@ -233,17 +270,15 @@ function PanelAdmin({ onSalir }: { onSalir: () => void }) {
             role="alert"
           >
             <span className="text-sm font-semibold text-chalk">
-              ¿Borrar las {ranking.length} partidas? No se puede deshacer.
+              ¿Borrar TODO el ranking? No se puede deshacer.
             </span>
             <button
               type="button"
-              className="rounded-lg bg-bad px-3 py-2 text-sm font-bold uppercase text-white"
-              onClick={() => {
-                reiniciarRanking()
-                setConfirmando(null)
-              }}
+              disabled={trabajando}
+              className="rounded-lg bg-bad px-3 py-2 text-sm font-bold uppercase text-white disabled:opacity-60"
+              onClick={() => void ejecutar(() => reiniciarRanking(pin))}
             >
-              Sí, borrar todo
+              {trabajando ? 'Borrando…' : 'Sí, borrar todo'}
             </button>
             <button
               type="button"
@@ -277,15 +312,16 @@ function PanelAdmin({ onSalir }: { onSalir: () => void }) {
 export function AdminScreen() {
   const { showRanking } = useGame()
   // El acceso dura mientras se esté en esta pantalla; al salir hay que volver a poner el PIN.
-  const [desbloqueado, setDesbloqueado] = useState(false)
+  // Con Supabase, cada acción vuelve a validar el PIN en el servidor.
+  const [pin, setPin] = useState<string | null>(null)
 
-  if (!desbloqueado) {
+  if (pin === null) {
     return (
       <section className="screen flex w-full flex-col items-center">
-        <PinForm onOk={() => setDesbloqueado(true)} />
+        <PinForm onOk={setPin} />
       </section>
     )
   }
 
-  return <PanelAdmin onSalir={showRanking} />
+  return <PanelAdmin pin={pin} onSalir={showRanking} />
 }

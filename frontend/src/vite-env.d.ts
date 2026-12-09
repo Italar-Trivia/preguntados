@@ -1,8 +1,14 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_API_URL?: string
-  /** PIN del panel de administración (en .env.local). Sin PIN, el admin queda deshabilitado. */
+  /** URL del proyecto de Supabase (ranking compartido). Sin ella, el ranking es local. */
+  readonly VITE_SUPABASE_URL?: string
+  /** Clave pública (anon / publishable) de Supabase. Es pública por diseño. */
+  readonly VITE_SUPABASE_ANON_KEY?: string
+  /**
+   * PIN del admin SOLO para el modo local (sin Supabase). Con Supabase el PIN
+   * se valida en la base de datos y no viaja en el JavaScript.
+   */
   readonly VITE_ADMIN_PIN?: string
 }
 

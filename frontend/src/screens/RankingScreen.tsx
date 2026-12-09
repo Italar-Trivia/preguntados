@@ -5,7 +5,7 @@ import { useGame } from '../game/GameContext'
 import { cn } from '../lib/cn'
 import {
   formatearTiempo,
-  obtenerRanking,
+  obtenerEstadoRanking,
   RANKING_MAX,
   suscribirRanking,
 } from '../ranking/ranking'
@@ -20,7 +20,11 @@ const MEDALLAS = ['text-led', 'text-[#d9dde3]', 'text-[#d48a4a]']
 
 export function RankingScreen() {
   const { goHome, showAdmin, rankingPosition, result } = useGame()
-  const ranking = useSyncExternalStore(suscribirRanking, obtenerRanking, obtenerRanking)
+  const { entradas: ranking, cargando, error, pendientes } = useSyncExternalStore(
+    suscribirRanking,
+    obtenerEstadoRanking,
+    obtenerEstadoRanking,
+  )
   // Se resalta la fila de la partida recién jugada.
   const resaltada = result && rankingPosition ? rankingPosition - 1 : -1
 
@@ -35,7 +39,11 @@ export function RankingScreen() {
       </div>
 
       <div className="panel w-full overflow-hidden">
-        {ranking.length === 0 ? (
+        {cargando ? (
+          <p className="p-8 text-center text-muted" role="status">
+            Cargando ranking…
+          </p>
+        ) : ranking.length === 0 ? (
           <p className="p-8 text-center text-muted">
             Todavía no hay partidas registradas. ¡Sé el primero!
           </p>
@@ -93,6 +101,19 @@ export function RankingScreen() {
           </div>
         )}
       </div>
+
+      {error ? (
+        <p className="text-center text-sm text-bad" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {pendientes > 0 ? (
+        <p className="text-center text-xs text-muted">
+          {pendientes === 1
+            ? '1 partida de este dispositivo se está enviando al ranking.'
+            : `${pendientes} partidas de este dispositivo se están enviando al ranking.`}
+        </p>
+      ) : null}
 
       <p className="text-center text-xs text-muted/80">
         Ordenado por respuestas correctas · a igual puntaje gana quien respondió más rápido

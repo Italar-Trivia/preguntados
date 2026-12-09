@@ -27,7 +27,7 @@ function mensajeResultado(correctas: number, total: number) {
 }
 
 export function ResultScreen() {
-  const { result, results, goHome, showRanking, rankingPosition } = useGame()
+  const { result, results, goHome, showRanking, rankingPosition, rankingPending } = useGame()
   const [burst, setBurst] = useState(0)
   const soundPlayedRef = useRef(false)
   const mensaje = result ? mensajeResultado(result.correctAnswers, result.totalRounds) : null
@@ -80,9 +80,11 @@ export function ResultScreen() {
       <div className="flex flex-col items-center gap-4">
         <p className="rule-pill text-base" aria-live="polite">
           <Trophy className="size-5 text-led" aria-hidden="true" />
-          {rankingPosition
-            ? `Quedaste en el puesto ${rankingPosition} del ranking`
-            : `No entraste al top ${RANKING_MAX} esta vez`}
+          {rankingPending
+            ? 'Guardando tu partida en el ranking…'
+            : rankingPosition
+              ? `Quedaste en el puesto ${rankingPosition} del ranking`
+              : `No entraste al top ${RANKING_MAX} esta vez`}
           <span className="text-muted">· {formatearTiempo(result.totalMs)}</span>
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
