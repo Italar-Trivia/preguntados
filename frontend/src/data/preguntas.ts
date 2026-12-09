@@ -65,9 +65,9 @@ const DEPORTES: PreguntaFuente[] = [
     dato: 'Se juegan cada cuatro años, igual que el Mundial de fútbol.',
   },
   {
-    pregunta: '¿En qué deporte se juega el torneo de Wimbledon?',
-    opciones: ['Tenis', 'Golf', 'Polo', 'Críquet'],
-    dato: 'Es el torneo de tenis más antiguo del mundo y se juega sobre césped.',
+    pregunta: '¿Qué tenista argentino ganó Roland Garros en 2004?',
+    opciones: ['Gastón Gaudio', 'Guillermo Coria', 'Guillermo Vilas', 'David Nalbandian'],
+    dato: 'Le ganó la final a Guillermo Coria, en una definición entre argentinos.',
   },
   {
     pregunta: 'En el rugby de 15, ¿cuántos puntos vale un try común?',
@@ -75,19 +75,19 @@ const DEPORTES: PreguntaFuente[] = [
     dato: 'Después del try se patea la conversión: si entra, suma 2 puntos más.',
   },
   {
-    pregunta: '¿Qué selección ganó el Mundial de fútbol de Qatar 2022?',
-    opciones: ['Argentina', 'Francia', 'Croacia', 'Brasil'],
-    dato: 'Argentina le ganó la final a Francia por penales.',
+    pregunta: '¿Quién fue el máximo goleador del Mundial de Qatar 2022?',
+    opciones: ['Kylian Mbappé', 'Lionel Messi', 'Julián Álvarez', 'Olivier Giroud'],
+    dato: 'Mbappé hizo 8 goles, con un hat-trick en la final; Messi hizo 7.',
   },
   {
-    pregunta: '¿Cuántos jugadores por equipo hay en una cancha de básquet?',
-    opciones: ['5', '6', '7', '4'],
-    dato: 'Cinco por equipo, y los cambios son ilimitados.',
+    pregunta: '¿A qué altura está el aro de básquet?',
+    opciones: ['3,05 m', '2,80 m', '3,20 m', '2,95 m'],
+    dato: 'Equivale a 10 pies, la altura que fijó James Naismith en 1891.',
   },
   {
-    pregunta: '¿Cuánto dura un partido de fútbol, sin contar el tiempo adicionado ni el alargue?',
-    opciones: ['90 minutos', '80 minutos', '100 minutos', '120 minutos'],
-    dato: 'Son dos tiempos de 45 minutos, más lo que adicione el árbitro.',
+    pregunta: '¿Cuánto dura cada tiempo del alargue en un partido de fútbol?',
+    opciones: ['15 minutos', '10 minutos', '20 minutos', '30 minutos'],
+    dato: 'Son dos tiempos de 15 minutos; si sigue el empate, se patean penales.',
   },
   {
     pregunta: '¿En qué deporte se destacó Emanuel "Manu" Ginóbili?',
@@ -105,9 +105,9 @@ const DEPORTES: PreguntaFuente[] = [
     dato: '"Las Panteras" es el apodo de la selección femenina de vóley.',
   },
   {
-    pregunta: '¿En qué país se jugó el Mundial de fútbol de 1978?',
-    opciones: ['Argentina', 'México', 'España', 'Italia'],
-    dato: 'Fue el primer Mundial que ganó la Argentina.',
+    pregunta: '¿En qué estadio se jugó la final del Mundial 1978?',
+    opciones: ['El Monumental', 'La Bombonera', 'El Cilindro de Avellaneda', 'El Gigante de Arroyito'],
+    dato: 'Argentina le ganó 3 a 1 a Países Bajos en el alargue.',
   },
   {
     pregunta: '¿En qué año ganó la Argentina su segundo Mundial de fútbol?',
@@ -115,14 +115,14 @@ const DEPORTES: PreguntaFuente[] = [
     dato: 'Fue en México 86, con Diego Maradona como capitán.',
   },
   {
-    pregunta: '¿Cuántos anillos tiene la bandera olímpica?',
-    opciones: ['5', '4', '6', '7'],
-    dato: 'Representan la unión de los cinco continentes.',
+    pregunta: '¿En qué Juegos Olímpicos ganó la Argentina su primer oro en fútbol masculino?',
+    opciones: ['Atenas 2004', 'Pekín 2008', 'Atlanta 1996', 'Sídney 2000'],
+    dato: 'Le ganó la final a Paraguay 1 a 0, con gol de Carlos Tevez. En Pekín 2008 repitió el oro.',
   },
   {
-    pregunta: '¿Cuántos hoyos tiene una cancha de golf completa?',
-    opciones: ['18', '9', '12', '21'],
-    dato: 'Muchas canchas chicas tienen 9 hoyos y se juegan dos vueltas.',
+    pregunta: '¿Qué golfista argentino ganó el Masters de Augusta en 2009?',
+    opciones: ['Ángel Cabrera', 'Roberto De Vicenzo', 'Andrés Romero', 'Emiliano Grillo'],
+    dato: 'Cabrera también había ganado el US Open de 2007.',
   },
   {
     pregunta: '¿Qué jugador ganó más Balones de Oro en la historia?',
@@ -145,9 +145,9 @@ const DEPORTES: PreguntaFuente[] = [
     dato: 'Fangio ganó en 1951, 1954, 1955, 1956 y 1957.',
   },
   {
-    pregunta: '¿Cuántos jugadores tiene un equipo de vóley en la cancha?',
-    opciones: ['6', '5', '7', '8'],
-    dato: 'Rotan de posición cada vez que recuperan el saque.',
+    pregunta: '¿Cuántos sets hay que ganar para llevarse un partido de vóley?',
+    opciones: ['3', '2', '4', '5'],
+    dato: 'Se juega al mejor de cinco sets; el quinto, o tie-break, va a 15 puntos.',
   },
   {
     pregunta: '¿Sobre qué superficie se juega el torneo de tenis Roland Garros?',
@@ -195,14 +195,14 @@ const DEPORTES: PreguntaFuente[] = [
     dato: 'El "Dibu" ganó el Guante de Oro al mejor arquero del Mundial.',
   },
   {
-    pregunta: '¿En cuántos cuartos se divide un partido de básquet?',
-    opciones: ['4', '2', '3', '5'],
-    dato: 'En las competencias FIBA cada cuarto dura 10 minutos.',
+    pregunta: 'En el básquet FIBA, ¿cuántos segundos tiene un equipo para lanzar al aro?',
+    opciones: ['24', '30', '20', '35'],
+    dato: 'Si no lanza antes de que se cumplan, pierde la posesión.',
   },
   {
-    pregunta: '¿Cuántos puntos vale un tiro de tres en el básquet?',
-    opciones: ['3', '2', '4', '1'],
-    dato: 'Se cobra cuando el lanzamiento sale desde detrás de la línea de triple.',
+    pregunta: 'En el rugby, ¿cuántos puntos vale un drop?',
+    opciones: ['3', '2', '5', '1'],
+    dato: 'Vale lo mismo que un penal convertido.',
   },
   {
     pregunta: '¿En qué deporte compiten Los Murciélagos, campeones mundiales?',
@@ -215,9 +215,9 @@ const DEPORTES: PreguntaFuente[] = [
 
 const CULTURA_GENERAL: PreguntaFuente[] = [
   {
-    pregunta: '¿Qué fecha patria recuerda a la Revolución de Mayo?',
-    opciones: ['25 de mayo', '9 de julio', '20 de junio', '17 de agosto'],
-    dato: 'El 25 de mayo de 1810 se formó el Primer Gobierno Patrio.',
+    pregunta: '¿Quién presidió la Primera Junta de 1810?',
+    opciones: ['Cornelio Saavedra', 'Mariano Moreno', 'Manuel Belgrano', 'Juan José Castelli'],
+    dato: 'Mariano Moreno y Juan José Paso fueron sus secretarios.',
   },
   {
     pregunta: '¿En qué ciudad se declaró la Independencia en 1816?',
@@ -225,24 +225,24 @@ const CULTURA_GENERAL: PreguntaFuente[] = [
     dato: 'Fue el 9 de julio de 1816, en la Casa Histórica de Tucumán.',
   },
   {
-    pregunta: '¿Quién creó la bandera argentina?',
-    opciones: ['Manuel Belgrano', 'José de San Martín', 'Domingo F. Sarmiento', 'Mariano Moreno'],
-    dato: 'La izó por primera vez en 1812, a orillas del río Paraná.',
+    pregunta: '¿A orillas de qué río izó Belgrano la bandera por primera vez?',
+    opciones: ['Paraná', 'Uruguay', 'Salado', 'Río de la Plata'],
+    dato: 'Fue el 27 de febrero de 1812, junto a las baterías Libertad e Independencia.',
   },
   {
     pregunta: '¿En qué ciudad está el Monumento Nacional a la Bandera?',
     opciones: ['Rosario', 'Buenos Aires', 'Paraná', 'Santa Fe'],
-    dato: 'Está a orillas del Paraná, cerca de donde Belgrano izó la bandera.',
+    dato: 'Se inauguró el 20 de junio de 1957, Día de la Bandera.',
   },
   {
-    pregunta: '¿Cuál es la montaña más alta de la Argentina y de América?',
-    opciones: ['Aconcagua', 'Ojos del Salado', 'Lanín', 'Fitz Roy'],
-    dato: 'Está en Mendoza y mide casi 7.000 metros.',
+    pregunta: '¿Cuánto mide, aproximadamente, el Aconcagua?',
+    opciones: ['6.960 m', '5.890 m', '7.450 m', '8.850 m'],
+    dato: 'Está en Mendoza y es la montaña más alta de América.',
   },
   {
-    pregunta: '¿En qué provincia están las Cataratas del Iguazú?',
-    opciones: ['Misiones', 'Corrientes', 'Entre Ríos', 'Formosa'],
-    dato: 'Son una de las Siete Maravillas Naturales del mundo.',
+    pregunta: '¿Con qué país compartimos las Cataratas del Iguazú?',
+    opciones: ['Brasil', 'Paraguay', 'Uruguay', 'Bolivia'],
+    dato: 'La mayoría de los saltos están del lado argentino, en Misiones.',
   },
   {
     pregunta: '¿Quién escribió el "Martín Fierro"?',
@@ -255,14 +255,14 @@ const CULTURA_GENERAL: PreguntaFuente[] = [
     dato: 'Son 23 provincias más la Ciudad Autónoma de Buenos Aires.',
   },
   {
-    pregunta: '¿Cómo se llama la sede del Poder Ejecutivo nacional?',
-    opciones: ['Casa Rosada', 'Cabildo', 'Palacio San Martín', 'Quinta de Olivos'],
-    dato: 'Está frente a la Plaza de Mayo. Olivos es la residencia del presidente.',
+    pregunta: '¿Quién fue el primer presidente constitucional de la Argentina?',
+    opciones: ['Justo José de Urquiza', 'Bernardino Rivadavia', 'Bartolomé Mitre', 'Domingo F. Sarmiento'],
+    dato: 'Asumió en 1854, tras la Constitución de 1853. Rivadavia había sido presidente en 1826, antes de esa Constitución.',
   },
   {
-    pregunta: '¿Qué día se recuerda al general José de San Martín?',
-    opciones: ['17 de agosto', '20 de junio', '11 de septiembre', '12 de octubre'],
-    dato: 'Es el aniversario de su muerte, en 1850, en Francia.',
+    pregunta: '¿En qué ciudad de Francia murió José de San Martín?',
+    opciones: ['Boulogne-sur-Mer', 'París', 'Marsella', 'Burdeos'],
+    dato: 'Murió el 17 de agosto de 1850; por eso ese día se lo recuerda.',
   },
   {
     pregunta: '¿Qué se celebra en la Argentina el 11 de septiembre?',
@@ -310,14 +310,14 @@ const CULTURA_GENERAL: PreguntaFuente[] = [
     dato: 'Se publicó en 1963 y se puede leer en distintos órdenes.',
   },
   {
-    pregunta: '¿Qué personaje de historieta creó Quino?',
-    opciones: ['Mafalda', 'Patoruzú', 'Isidoro Cañones', 'Clemente'],
-    dato: 'Mafalda apareció por primera vez en 1964.',
+    pregunta: '¿Cuál de los amigos de Mafalda sueña con tener una cadena de supermercados?',
+    opciones: ['Manolito', 'Felipe', 'Miguelito', 'Guille'],
+    dato: 'Trabaja en el almacén de su papá, don Manolo.',
   },
   {
-    pregunta: '¿Cuál es la provincia más austral de la Argentina?',
-    opciones: ['Tierra del Fuego', 'Santa Cruz', 'Chubut', 'Neuquén'],
-    dato: 'Su capital, Ushuaia, es conocida como "la ciudad del fin del mundo".',
+    pregunta: '¿Cuál es la capital de la provincia de Santa Cruz?',
+    opciones: ['Río Gallegos', 'El Calafate', 'Caleta Olivia', 'Puerto Deseado'],
+    dato: 'Es la capital provincial más austral del territorio continental.',
   },
   {
     pregunta: '¿En qué provincia está el glaciar Perito Moreno?',
@@ -325,9 +325,9 @@ const CULTURA_GENERAL: PreguntaFuente[] = [
     dato: 'Está en el Parque Nacional Los Glaciares, cerca de El Calafate.',
   },
   {
-    pregunta: '¿Cuál es la capital de la provincia de Buenos Aires?',
-    opciones: ['La Plata', 'Mar del Plata', 'Bahía Blanca', 'Ciudad de Buenos Aires'],
-    dato: 'La Plata fue fundada en 1882 para ser la capital provincial.',
+    pregunta: '¿Quién fundó la ciudad de La Plata en 1882?',
+    opciones: ['Dardo Rocha', 'Julio A. Roca', 'Bartolomé Mitre', 'Carlos Pellegrini'],
+    dato: 'Era el gobernador bonaerense; la ciudad se creó para ser la capital provincial.',
   },
   {
     pregunta: '¿Qué se celebra el 10 de noviembre?',
@@ -362,9 +362,9 @@ const CULTURA_GENERAL: PreguntaFuente[] = [
     imagenAlt: 'Distintivo patrio celeste y blanco',
   },
   {
-    pregunta: '¿Qué dulce argentino se hace cocinando leche con azúcar?',
-    opciones: ['Dulce de leche', 'Alfajor', 'Mantecol', 'Pastafrola'],
-    dato: 'Se usa en alfajores, panqueques y facturas.',
+    pregunta: '¿Qué se recuerda en la Argentina el 2 de abril?',
+    opciones: ['A los veteranos y caídos en Malvinas', 'La Soberanía Nacional', 'La Memoria por la Verdad y la Justicia', 'La Independencia'],
+    dato: 'Recuerda el desembarco en las Islas Malvinas de 1982.',
   },
   {
     pregunta: '¿En qué provincia está la Quebrada de Humahuaca?',
@@ -404,9 +404,9 @@ const PAISES: PreguntaFuente[] = [
     dato: 'Chile, Bolivia, Paraguay, Brasil y Uruguay.',
   },
   {
-    pregunta: '¿En qué país están las pirámides de Guiza?',
-    opciones: ['Egipto', 'México', 'Perú', 'Sudán'],
-    dato: 'La Gran Pirámide es la única de las siete maravillas antiguas que sigue en pie.',
+    pregunta: '¿En qué país está la antigua ciudad de Petra?',
+    opciones: ['Jordania', 'Egipto', 'Israel', 'Siria'],
+    dato: 'Fue tallada en roca rosada hace más de 2.000 años.',
   },
   {
     pregunta: '¿Cuál es la capital de Canadá?',
@@ -424,24 +424,24 @@ const PAISES: PreguntaFuente[] = [
     dato: 'India superó a China en 2023.',
   },
   {
-    pregunta: '¿En qué continente está Kenia?',
-    opciones: ['África', 'Asia', 'Oceanía', 'América'],
-    dato: 'Es famosa por sus safaris y sus corredores de fondo.',
+    pregunta: '¿Cuál es la capital de Nueva Zelanda?',
+    opciones: ['Wellington', 'Auckland', 'Christchurch', 'Sídney'],
+    dato: 'Auckland es la ciudad más poblada, pero la capital es Wellington.',
   },
   {
-    pregunta: '¿Cuál es el idioma oficial de Brasil?',
-    opciones: ['Portugués', 'Español', 'Brasileño', 'Francés'],
-    dato: 'Es el país con más hablantes de portugués del mundo.',
+    pregunta: '¿Cuál es el idioma oficial de Surinam?',
+    opciones: ['Neerlandés', 'Inglés', 'Francés', 'Portugués'],
+    dato: 'Fue colonia de los Países Bajos hasta 1975.',
   },
   {
-    pregunta: '¿Cuál es la capital de Japón?',
-    opciones: ['Tokio', 'Kioto', 'Osaka', 'Pekín'],
-    dato: 'Kioto fue la capital imperial durante más de mil años.',
+    pregunta: '¿Cuál es la capital de Suiza?',
+    opciones: ['Berna', 'Zúrich', 'Ginebra', 'Basilea'],
+    dato: 'Zúrich es la ciudad más grande y Ginebra tiene muchos organismos internacionales.',
   },
   {
-    pregunta: '¿En qué país está Machu Picchu?',
-    opciones: ['Perú', 'Bolivia', 'Ecuador', 'México'],
-    dato: 'Es una ciudadela inca construida en el siglo XV.',
+    pregunta: '¿En qué país está la ciudad de Marrakech?',
+    opciones: ['Marruecos', 'Egipto', 'Túnez', 'Argelia'],
+    dato: 'Es una de las cuatro ciudades imperiales de Marruecos.',
   },
   {
     pregunta: '¿Cuál es la moneda de Japón?',
@@ -449,14 +449,14 @@ const PAISES: PreguntaFuente[] = [
     dato: 'El won es de Corea del Sur y el yuan, de China.',
   },
   {
-    pregunta: '¿Qué país tiene forma de bota?',
-    opciones: ['Italia', 'Grecia', 'Portugal', 'Chile'],
-    dato: 'La "punta" de la bota casi toca la isla de Sicilia.',
+    pregunta: '¿Qué río atraviesa la ciudad de Londres?',
+    opciones: ['El Támesis', 'El Sena', 'El Danubio', 'El Rin'],
+    dato: 'El Sena cruza París, y el Danubio, Viena y Budapest.',
   },
   {
-    pregunta: '¿Cuál es la capital de Uruguay?',
-    opciones: ['Montevideo', 'Punta del Este', 'Colonia', 'Salto'],
-    dato: 'Está frente al Río de la Plata, igual que Buenos Aires.',
+    pregunta: '¿Cuál es la capital de Ecuador?',
+    opciones: ['Quito', 'Guayaquil', 'Cuenca', 'Bogotá'],
+    dato: 'Está a unos 2.850 metros de altura, muy cerca de la línea del ecuador.',
   },
   {
     pregunta: '¿Cuál es el país más chico del mundo?',
@@ -469,14 +469,14 @@ const PAISES: PreguntaFuente[] = [
     dato: 'Perú limita con Chile y Bolivia, pero no con la Argentina.',
   },
   {
-    pregunta: '¿Cuál es la capital de Estados Unidos?',
-    opciones: ['Washington D. C.', 'Nueva York', 'Los Ángeles', 'Chicago'],
-    dato: 'Nueva York es la ciudad más poblada, pero no la capital.',
+    pregunta: '¿Cuál es la capital de Vietnam?',
+    opciones: ['Hanói', 'Ciudad Ho Chi Minh', 'Bangkok', 'Nom Pen'],
+    dato: 'Ciudad Ho Chi Minh, la antigua Saigón, es la más poblada.',
   },
   {
-    pregunta: '¿En qué país está la Torre Eiffel?',
-    opciones: ['Francia', 'Bélgica', 'Italia', 'España'],
-    dato: 'Se construyó para la Exposición Universal de París de 1889.',
+    pregunta: '¿Cuál es la capital de Turquía?',
+    opciones: ['Ankara', 'Estambul', 'Esmirna', 'Antalya'],
+    dato: 'Estambul es la ciudad más grande, pero la capital es Ankara desde 1923.',
   },
 ]
 
@@ -484,19 +484,19 @@ const PAISES: PreguntaFuente[] = [
 
 const CIENCIA: PreguntaFuente[] = [
   {
-    pregunta: '¿Cuál es la fórmula química del agua?',
-    opciones: ['H₂O', 'CO₂', 'O₂', 'NaCl'],
-    dato: 'Dos átomos de hidrógeno y uno de oxígeno.',
+    pregunta: '¿Cuál es el elemento químico más abundante en el universo?',
+    opciones: ['Hidrógeno', 'Helio', 'Oxígeno', 'Carbono'],
+    dato: 'Cerca de las tres cuartas partes de la materia común es hidrógeno.',
   },
   {
-    pregunta: '¿Qué planeta es conocido como el planeta rojo?',
-    opciones: ['Marte', 'Júpiter', 'Venus', 'Saturno'],
-    dato: 'Su color se debe al óxido de hierro de su superficie.',
+    pregunta: '¿Cuál es el planeta más caliente del sistema solar?',
+    opciones: ['Venus', 'Mercurio', 'Marte', 'Júpiter'],
+    dato: 'Mercurio está más cerca del Sol, pero la atmósfera densa de Venus atrapa el calor.',
   },
   {
-    pregunta: '¿A qué temperatura hierve el agua a nivel del mar?',
-    opciones: ['100 °C', '90 °C', '80 °C', '120 °C'],
-    dato: 'En la altura hierve a menos temperatura porque baja la presión.',
+    pregunta: '¿A qué temperatura marcan lo mismo las escalas Celsius y Fahrenheit?',
+    opciones: ['-40°', '0°', '-32°', '100°'],
+    dato: '-40 °C equivale exactamente a -40 °F.',
   },
   {
     pregunta: '¿Qué gas absorben las plantas para hacer la fotosíntesis?',
@@ -559,9 +559,9 @@ const CIENCIA: PreguntaFuente[] = [
     dato: 'Según la leyenda, se inspiró al ver caer una manzana.',
   },
   {
-    pregunta: '¿Cuál es el planeta más cercano al Sol?',
-    opciones: ['Mercurio', 'Venus', 'Marte', 'La Tierra'],
-    dato: 'Es también el planeta más chico del sistema solar.',
+    pregunta: '¿Qué metal es líquido a temperatura ambiente?',
+    opciones: ['Mercurio', 'Plomo', 'Estaño', 'Aluminio'],
+    dato: 'Por eso se usaba en los termómetros antiguos.',
   },
   {
     pregunta: '¿Cuál es el hueso más largo del cuerpo humano?',
@@ -569,9 +569,9 @@ const CIENCIA: PreguntaFuente[] = [
     dato: 'Está en el muslo, entre la cadera y la rodilla.',
   },
   {
-    pregunta: '¿Qué tipo de animal es la ballena?',
-    opciones: ['Mamífero', 'Pez', 'Reptil', 'Anfibio'],
-    dato: 'Respira aire y amamanta a sus crías.',
+    pregunta: '¿Cuál es el animal más grande que se conoce?',
+    opciones: ['La ballena azul', 'El tiburón ballena', 'El elefante africano', 'El calamar gigante'],
+    dato: 'Puede superar los 30 metros de largo.',
   },
   {
     pregunta: '¿Cuál es el símbolo químico del sodio?',
@@ -584,9 +584,9 @@ const CIENCIA: PreguntaFuente[] = [
     dato: 'Sin las muelas de juicio son 28.',
   },
   {
-    pregunta: '¿Qué instrumento se usa para ver cosas muy pequeñas?',
-    opciones: ['El microscopio', 'El telescopio', 'El periscopio', 'El estetoscopio'],
-    dato: 'El telescopio, en cambio, sirve para ver objetos lejanos.',
+    pregunta: '¿Qué vitamina produce la piel al recibir luz solar?',
+    opciones: ['Vitamina D', 'Vitamina C', 'Vitamina A', 'Vitamina B12'],
+    dato: 'Ayuda a absorber el calcio y a fortalecer los huesos.',
   },
   {
     pregunta: 'Una solución acuosa con pH 7 (a 25 °C), ¿cómo es?',
@@ -599,24 +599,24 @@ const CIENCIA: PreguntaFuente[] = [
     dato: 'Tarda unos 27 días; las fases, en cambio, se repiten cada 29 días y medio.',
   },
   {
-    pregunta: '¿Cuánto tarda la Tierra en dar una vuelta alrededor del Sol?',
-    opciones: ['Un año', 'Un mes', 'Un día', 'Diez años'],
-    dato: 'Unos 365 días y 6 horas; por eso existen los años bisiestos.',
+    pregunta: '¿Qué científica ganó dos Premios Nobel en ciencias distintas?',
+    opciones: ['Marie Curie', 'Rosalind Franklin', 'Lise Meitner', 'Ada Lovelace'],
+    dato: 'Ganó el de Física en 1903 y el de Química en 1911.',
   },
   {
-    pregunta: '¿Qué órgano bombea la sangre por todo el cuerpo?',
-    opciones: ['El corazón', 'Los pulmones', 'El hígado', 'Los riñones'],
-    dato: 'Late unas 100.000 veces por día.',
+    pregunta: '¿Cuántas cavidades tiene el corazón humano?',
+    opciones: ['4', '2', '3', '6'],
+    dato: 'Dos aurículas y dos ventrículos.',
   },
   {
-    pregunta: '¿En qué estado está el agua cuando se congela?',
-    opciones: ['Sólido', 'Líquido', 'Gaseoso', 'Plasma'],
-    dato: 'El agua se congela a 0 °C.',
+    pregunta: '¿Qué partícula del átomo tiene carga negativa?',
+    opciones: ['El electrón', 'El protón', 'El neutrón', 'El positrón'],
+    dato: 'El protón tiene carga positiva y el neutrón no tiene carga.',
   },
   {
-    pregunta: '¿Qué gas necesitamos respirar para vivir?',
-    opciones: ['Oxígeno', 'Dióxido de carbono', 'Hidrógeno', 'Helio'],
-    dato: 'Representa cerca del 21 % del aire.',
+    pregunta: '¿Cuál es el gas más abundante en el aire?',
+    opciones: ['Nitrógeno', 'Oxígeno', 'Dióxido de carbono', 'Argón'],
+    dato: 'Es cerca del 78 % del aire; el oxígeno, alrededor del 21 %.',
   },
   {
     pregunta: '¿Qué planeta es este?',
@@ -662,9 +662,9 @@ const MUSICA: PreguntaFuente[] = [
     dato: 'Revolucionó el tango con lo que se llamó "nuevo tango".',
   },
   {
-    pregunta: '¿Cuántas cuerdas tiene una guitarra clásica?',
-    opciones: ['6', '4', '5', '12'],
-    dato: 'Hay guitarras de 12 cuerdas, pero la clásica tiene 6.',
+    pregunta: '¿Cuántas cuerdas tiene un charango?',
+    opciones: ['10', '6', '8', '12'],
+    dato: 'Tiene cinco pares de cuerdas.',
   },
   {
     pregunta: '¿Quién compuso la Quinta Sinfonía, famosa por sus cuatro notas iniciales?',
@@ -672,24 +672,24 @@ const MUSICA: PreguntaFuente[] = [
     dato: 'Ludwig van Beethoven la estrenó en 1808.',
   },
   {
-    pregunta: '¿Cuántas notas naturales tiene la escala (do, re, mi...)?',
-    opciones: ['7', '5', '8', '12'],
-    dato: 'Do, re, mi, fa, sol, la y si.',
+    pregunta: '¿Cuántos semitonos tiene una octava?',
+    opciones: ['12', '7', '8', '10'],
+    dato: 'Son las 12 teclas, blancas y negras, que hay entre un do y el siguiente.',
   },
   {
-    pregunta: '¿Qué banda grabó "Hey Jude"?',
-    opciones: ['The Beatles', 'The Rolling Stones', 'Queen', 'The Who'],
-    dato: 'La escribió Paul McCartney en 1968.',
+    pregunta: '¿De qué ciudad inglesa eran The Beatles?',
+    opciones: ['Liverpool', 'Londres', 'Mánchester', 'Birmingham'],
+    dato: 'Se formaron allí en 1960.',
   },
   {
-    pregunta: '¿Quién era el cantante de Queen?',
-    opciones: ['Freddie Mercury', 'Mick Jagger', 'Elton John', 'David Bowie'],
-    dato: 'Es recordado por canciones como "Bohemian Rhapsody".',
+    pregunta: '¿Dónde nació Freddie Mercury, el cantante de Queen?',
+    opciones: ['En Zanzíbar (hoy Tanzania)', 'En Londres', 'En Bombay', 'En Nueva York'],
+    dato: 'Nació en 1946 y pasó parte de su infancia en la India.',
   },
   {
-    pregunta: '¿Quién era el cantante de Soda Stereo?',
-    opciones: ['Gustavo Cerati', 'Charly García', 'Fito Páez', 'Andrés Calamaro'],
-    dato: 'Soda Stereo se formó en Buenos Aires en 1982.',
+    pregunta: '¿Cuál fue el último disco de estudio de Soda Stereo?',
+    opciones: ['Sueño Stereo', 'Canción Animal', 'Signos', 'Doble Vida'],
+    dato: 'Salió en 1995; la banda se despidió en 1997 con "El último concierto".',
   },
   {
     pregunta: '¿Con qué apodo se conocía a Carlos Gardel?',
@@ -697,9 +697,9 @@ const MUSICA: PreguntaFuente[] = [
     dato: '"El Polaco" era Roberto Goyeneche y "El Flaco", Luis Alberto Spinetta.',
   },
   {
-    pregunta: '¿Qué cantante folklórica era conocida como "La Negra"?',
-    opciones: ['Mercedes Sosa', 'Soledad Pastorutti', 'Teresa Parodi', 'Chabuca Granda'],
-    dato: 'Nació en Tucumán y fue una de las grandes voces de Latinoamérica.',
+    pregunta: '¿En qué provincia nació Mercedes Sosa?',
+    opciones: ['Tucumán', 'Salta', 'Santiago del Estero', 'Jujuy'],
+    dato: 'Nació en San Miguel de Tucumán en 1935 y la apodaban "La Negra".',
   },
   {
     pregunta: '¿Qué instrumento de percusión típico del folklore se hace con un tronco hueco y cuero?',
@@ -707,19 +707,19 @@ const MUSICA: PreguntaFuente[] = [
     dato: 'Se dice que su sonido se escucha a una legua de distancia.',
   },
   {
-    pregunta: '¿Quién es conocido como "el Rey del Pop"?',
-    opciones: ['Michael Jackson', 'Elvis Presley', 'Prince', 'Madonna'],
-    dato: '"Thriller" es uno de los discos más vendidos de la historia.',
+    pregunta: '¿Cuál es el disco más vendido de Michael Jackson?',
+    opciones: ['Thriller', 'Bad', 'Off the Wall', 'Dangerous'],
+    dato: 'Salió en 1982 y es considerado el disco más vendido de la historia.',
   },
   {
-    pregunta: '¿Cuántos músicos forman un cuarteto?',
-    opciones: ['4', '3', '5', '6'],
-    dato: 'Un trío tiene tres músicos y un quinteto, cinco.',
+    pregunta: '¿De qué país era Frédéric Chopin?',
+    opciones: ['Polonia', 'Francia', 'Austria', 'Alemania'],
+    dato: 'Nació cerca de Varsovia en 1810 y vivió sus últimos años en París.',
   },
   {
-    pregunta: '¿Qué instrumento tocaba Jimi Hendrix?',
-    opciones: ['Guitarra eléctrica', 'Batería', 'Bajo', 'Teclado'],
-    dato: 'Es considerado uno de los mejores guitarristas de la historia.',
+    pregunta: '¿En qué festival de 1969 tocó Jimi Hendrix su versión del himno de Estados Unidos?',
+    opciones: ['Woodstock', 'Monterey', 'Isla de Wight', 'Altamont'],
+    dato: 'Fue el último en tocar, la mañana del lunes, ante un público ya reducido.',
   },
   {
     pregunta: '¿En qué país se originó la cumbia?',
@@ -774,14 +774,9 @@ const MUSICA: PreguntaFuente[] = [
     dato: 'Se publicó en 1971 y Yoko Ono figura como coautora.',
   },
   {
-    pregunta: '¿Qué banda de rock argentino lideraba el Indio Solari?',
-    opciones: [
-      'Patricio Rey y sus Redonditos de Ricota',
-      'Soda Stereo',
-      'Sumo',
-      'Los Fabulosos Cadillacs',
-    ],
-    dato: 'Sus recitales eran famosos como "misas ricoteras".',
+    pregunta: '¿Con qué dúo se hizo conocido Charly García junto a Nito Mestre?',
+    opciones: ['Sui Generis', 'Serú Girán', 'La Máquina de Hacer Pájaros', 'Almendra'],
+    dato: 'Se despidieron en 1975 con un recital histórico en el Luna Park.',
   },
   {
     pregunta: '¿Qué músico argentino era conocido como "el Flaco"?',
