@@ -31,8 +31,9 @@ export function HomeScreen() {
       <div className="grid w-full max-w-5xl items-center gap-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-10">
         <div className="text-center lg:text-left">
           <p className="eyebrow">Ruleta de preguntas</p>
-          <h1 className="mt-2 text-[clamp(2.7rem,7.4vw,5.2rem)] leading-[0.86]">
-            ¿Cuánto <span className="text-led">sabés</span> de todo un poco?
+          {/* Interlineado amplio: con 0.86 las tildes de las mayúsculas pisaban la línea de arriba. */}
+          <h1 className="mt-3 text-[clamp(2.7rem,7.4vw,5.2rem)] leading-[1.12]">
+            ¿Probamos cuánto <span className="text-led">sabés</span>?
           </h1>
           <p className="lead mx-auto mt-4 max-w-xl lg:mx-0">
             Girá la ruleta y respondé {rules.totalRounds} preguntas. El reto: sumar la mayor

@@ -2,9 +2,9 @@
   <!-- Ícono: globo de diálogo con ruleta y signo de pregunta -->
   <g transform="translate(60 0)">
     <circle cx="100" cy="96" r="90" fill="#1d1440"/>
-    <path d="M50 158 L28 196 L90 176 Z" fill="#1d1440"/>
+    <path d="M52 150 L32 190 L88 170 Z" fill="#ffffff" stroke="#1d1440" stroke-width="18" stroke-linejoin="round"/>
     <circle cx="100" cy="96" r="81" fill="#ffffff"/>
-    <path d="M50 156 L38 182 L80 168 Z" fill="#ffffff"/>
+    <path d="M52 150 L32 190 L88 170 Z" fill="#ffffff"/>
     <g stroke="#ffffff" stroke-width="3" stroke-linejoin="round">
       <path d="M100 96 L100 24 A72 72 0 0 1 162.35 60 Z" fill="#ef4444"/>
       <path d="M100 96 L162.35 60 A72 72 0 0 1 162.35 132 Z" fill="#f97316"/>
