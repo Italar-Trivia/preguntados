@@ -83,6 +83,10 @@ export function RankingScreen() {
                     </td>
                     <td className="px-3 py-2.5 font-semibold text-chalk sm:px-4">
                       {entrada.nombre} {entrada.apellido}
+                      {/* En celular no entran las columnas de tiempo y fecha: van debajo del nombre. */}
+                      <span className="mt-0.5 block text-xs font-normal tabular-nums text-muted sm:hidden">
+                        {formatearTiempo(entrada.tiempoMs)} · {fechaCorta.format(new Date(entrada.fecha))}
+                      </span>
                     </td>
                     <td className="px-3 py-2.5 text-right font-bold tabular-nums text-ok sm:px-4">
                       {entrada.aciertos}
