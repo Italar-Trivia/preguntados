@@ -309,7 +309,7 @@ describe('banco de preguntas', () => {
   it('todas las imágenes existen en /public', () => {
     // Lista de archivos reales dentro de public/preguntas (resuelto por Vite).
     const archivos = new Set(
-      Object.keys(import.meta.glob('/public/preguntas/**/*.svg')).map((ruta) =>
+      Object.keys(import.meta.glob('/public/preguntas/**/*.{svg,jpg,png,webp}')).map((ruta) =>
         ruta.replace(/^\/public/, ''),
       ),
     )

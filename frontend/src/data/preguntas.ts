@@ -13,7 +13,7 @@
  *   - opciones:  4 respuestas. LA PRIMERA ES LA CORRECTA (en pantalla se mezclan).
  *   - dato:      texto que se muestra después de responder.
  *   - imagen:    (opcional) ruta de una imagen dentro de frontend/public,
- *                por ejemplo '/preguntas/banderas/b01.svg'. Usá nombres de archivo
+ *                por ejemplo '/preguntas/banderas/b01.jpg'. Usá nombres de archivo
  *                neutros (b01, i01...) para que el nombre no delate la respuesta.
  *   - imagenAlt: (opcional) descripción de la imagen SIN revelar la respuesta.
  *
@@ -39,13 +39,14 @@ function bandera(
   archivo: string,
   opciones: [string, string, string, string],
   dato: string,
+  extension: 'jpg' | 'svg' = 'jpg',
 ): PreguntaFuente {
   return {
     pregunta: '¿De qué país es esta bandera?',
     opciones,
     dato,
-    imagen: `/preguntas/banderas/${archivo}.svg`,
-    imagenAlt: 'Bandera a identificar',
+    imagen: `/preguntas/banderas/${archivo}.${extension}`,
+    imagenAlt: extension === 'jpg' ? 'Bandera de tela en un mástil' : 'Bandera a identificar',
   }
 }
 
@@ -358,7 +359,7 @@ const CULTURA_GENERAL: PreguntaFuente[] = [
     pregunta: '¿Cómo se llama este distintivo patrio?',
     opciones: ['La escarapela', 'La banda presidencial', 'El escudo', 'La bandera de ceremonia'],
     dato: 'Su día se celebra el 18 de mayo.',
-    imagen: `${ILUSTRACION}/i01.svg`,
+    imagen: `${ILUSTRACION}/i01.jpg`,
     imagenAlt: 'Distintivo patrio celeste y blanco',
   },
   {
@@ -622,22 +623,22 @@ const CIENCIA: PreguntaFuente[] = [
     pregunta: '¿Qué planeta es este?',
     opciones: ['Saturno', 'Júpiter', 'Neptuno', 'Urano'],
     dato: 'Sus anillos están formados por hielo y rocas.',
-    imagen: `${ILUSTRACION}/i02.svg`,
-    imagenAlt: 'Planeta a identificar',
+    imagen: `${ILUSTRACION}/i02.jpg`,
+    imagenAlt: 'Planeta con anillos sobre un fondo oscuro',
   },
   {
     pregunta: '¿Qué hace falta para que se forme un arcoíris durante el día?',
     opciones: ['Sol y gotas de agua en el aire', 'Viento fuerte', 'Nubes de tormenta sin sol', 'Que sea de noche'],
     dato: 'Las gotas descomponen la luz del sol en sus colores, como un prisma.',
-    imagen: `${ILUSTRACION}/i03.svg`,
-    imagenAlt: 'Arcoíris sobre un cielo celeste',
+    imagen: `${ILUSTRACION}/i03.jpg`,
+    imagenAlt: 'Arco de colores entre las nubes, sobre un campo',
   },
   {
-    pregunta: '¿Qué representa este dibujo?',
+    pregunta: '¿Qué representa este modelo?',
     opciones: ['Un átomo', 'Una célula', 'Una galaxia', 'Un virus'],
     dato: 'Es un modelo simplificado: el núcleo en el centro y los electrones alrededor.',
-    imagen: `${ILUSTRACION}/i04.svg`,
-    imagenAlt: 'Dibujo científico a identificar',
+    imagen: `${ILUSTRACION}/i04.jpg`,
+    imagenAlt: 'Maqueta de esferas de colores rodeadas por aros de alambre',
   },
 ]
 
@@ -648,8 +649,8 @@ const MUSICA: PreguntaFuente[] = [
     pregunta: '¿Cómo se llama este conjunto de líneas donde se escriben las notas?',
     opciones: ['Pentagrama', 'Partitura', 'Compás', 'Clave'],
     dato: '"Penta" significa cinco en griego.',
-    imagen: `${ILUSTRACION}/i05.svg`,
-    imagenAlt: 'Líneas con notas musicales',
+    imagen: `${ILUSTRACION}/i05.jpg`,
+    imagenAlt: 'Líneas paralelas con notas impresas en papel',
   },
   {
     pregunta: '¿Dónde nació el tango?',
@@ -755,7 +756,7 @@ const MUSICA: PreguntaFuente[] = [
     pregunta: '¿Qué instrumento tiene estas teclas?',
     opciones: ['Piano', 'Arpa', 'Xilofón', 'Órgano de boca'],
     dato: 'Las teclas negras dan los sostenidos y bemoles.',
-    imagen: `${ILUSTRACION}/i06.svg`,
+    imagen: `${ILUSTRACION}/i06.jpg`,
     imagenAlt: 'Teclas blancas y negras',
   },
   {
@@ -837,29 +838,29 @@ const AGRICULTURA: PreguntaFuente[] = [
     pregunta: '¿De qué cultivo es esta espiga?',
     opciones: ['Maíz', 'Sorgo', 'Trigo', 'Arroz'],
     dato: 'En el campo también se la llama mazorca o choclo.',
-    imagen: `${ILUSTRACION}/i07.svg`,
-    imagenAlt: 'Espiga de un cultivo',
+    imagen: `${ILUSTRACION}/i07.jpg`,
+    imagenAlt: 'Espiga con hileras de granos amarillos, todavía unida a la planta',
   },
   {
     pregunta: '¿Cómo se llama esta forma de guardar granos en el campo?',
     opciones: ['Silobolsa', 'Silo australiano', 'Celda de acopio', 'Fardo'],
     dato: 'La bolsa se cierra sin aire, y así el grano se conserva por meses.',
-    imagen: `${ILUSTRACION}/i08.svg`,
+    imagen: `${ILUSTRACION}/i08.jpg`,
     imagenAlt: 'Gran bolsa blanca acostada en el campo',
   },
   {
     pregunta: '¿Qué máquina es esta?',
     opciones: ['Pulverizadora autopropulsada', 'Cosechadora', 'Sembradora', 'Tolva autodescargable'],
     dato: 'Le dicen "mosquito" por sus patas altas y sus botalones largos.',
-    imagen: `${ILUSTRACION}/i09.svg`,
-    imagenAlt: 'Máquina agrícola a identificar',
+    imagen: `${ILUSTRACION}/i09.jpg`,
+    imagenAlt: 'Máquina agrícola de ruedas altas con brazos extendidos sobre el cultivo',
   },
   {
     pregunta: '¿Qué insecto es este, aliado del productor porque come pulgones?',
     opciones: ['Vaquita de San Antonio', 'Chinche', 'Langosta', 'Gorgojo'],
     dato: 'Es un ejemplo de control biológico de plagas.',
-    imagen: `${ILUSTRACION}/i10.svg`,
-    imagenAlt: 'Insecto a identificar sobre una hoja',
+    imagen: `${ILUSTRACION}/i10.jpg`,
+    imagenAlt: 'Insecto rojo con manchas negras sobre una hoja',
   },
   {
     pregunta: '¿De qué producto es la Argentina el mayor exportador mundial?',
