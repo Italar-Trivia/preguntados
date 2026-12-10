@@ -153,6 +153,8 @@ export function WheelScreen() {
         spinning={spinning}
         roundNumber={roundNumber}
         totalRounds={totalRounds}
+        onSpin={handleSpin}
+        canSpin={!busy && categories.length > 0}
       />
 
       <div className="flex min-h-28 w-full max-w-md flex-col items-center gap-3">

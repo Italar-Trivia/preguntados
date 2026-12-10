@@ -524,6 +524,38 @@
   line-height: 1;
 }
 
+/* Cada etiqueta de la ruleta gira sobre su propio centro (ver Wheel.tsx). */
+.wheel-label {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* El centro de la ruleta también sirve para girar. */
+.wheel-hub-button {
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+
+.wheel-hub-button:hover:not(:disabled) {
+  transform: scale(1.06);
+  filter: brightness(1.15);
+}
+
+.wheel-hub-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.wheel-hub-button:focus-visible {
+  outline: 3px solid var(--color-led);
+  outline-offset: 6px;
+}
+
+.wheel-hub-button:disabled {
+  cursor: default;
+}
+
 .category-reveal {
   padding: 0.5rem 1.4rem;
   border: 3px solid rgba(0, 0, 0, 0.35);

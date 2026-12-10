@@ -1,4 +1,15 @@
 import { useId } from 'react'
+import {
+  BookOpen,
+  Building2,
+  CircleHelp,
+  FlaskConical,
+  Globe,
+  Music,
+  Tractor,
+  Volleyball,
+  type LucideIcon,
+} from 'lucide-react'
 import { labelLines, polarPoint, segmentAngle } from '../lib/wheel'
 
 interface WheelCategory {
@@ -13,17 +24,65 @@ interface WheelProps {
   spinning: boolean
   roundNumber: number
   totalRounds: number
+  /** Si se pasa, tocar el centro de la ruleta también la hace girar. */
+  onSpin?: () => void
+  /** false mientras no se puede girar (por ejemplo, durante un giro). */
+  canSpin?: boolean
 }
 
 const RADIUS = 96
+/** Distancia del centro a la que se ubica cada etiqueta (ícono + nombre). */
+const LABEL_RADIUS = 60
+const ICON_SIZE = 17
 
 /** Duración del giro de la ruleta (ms). */
 // oxlint-disable-next-line react/only-export-components
 export const WHEEL_SPIN_MS = 3200
+const SPIN_EASING = 'cubic-bezier(0.15, 0.6, 0.1, 1)'
 
-export function Wheel({ categories, rotation, spinning, roundNumber, totalRounds }: WheelProps) {
+/** Ícono de cada categoría, al estilo de los juegos de preguntas. */
+const ICONOS: Record<string, LucideIcon> = {
+  deportes: Volleyball,
+  agricultura: Tractor,
+  'cultura general': BookOpen,
+  paises: Globe,
+  ciencia: FlaskConical,
+  musica: Music,
+  'nuestra empresa': Building2,
+}
+
+const normalizar = (texto: string) =>
+  texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .trim()
+
+const iconoDe = (nombre: string): LucideIcon => ICONOS[normalizar(nombre)] ?? CircleHelp
+
+const labelSize = (lines: string[]) => {
+  const longest = Math.max(...lines.map((line) => line.length))
+  if (longest > 12) {
+    return 7.2
+  }
+  if (longest > 9) {
+    return 8.4
+  }
+  return 9.6
+}
+
+export function Wheel({
+  categories,
+  rotation,
+  spinning,
+  roundNumber,
+  totalRounds,
+  onSpin,
+  canSpin = true,
+}: WheelProps) {
   const gradientId = `wheel-shade-${useId().replace(/:/g, '')}`
   const segment = segmentAngle(categories.length)
+  const transition = spinning ? `transform ${WHEEL_SPIN_MS}ms ${SPIN_EASING}` : 'none'
 
   const segments = categories.map((category, index) => {
     const start = index * segment - segment / 2
@@ -35,36 +94,19 @@ export function Wheel({ categories, rotation, spinning, roundNumber, totalRounds
     return {
       category,
       path: `M 0 0 L ${from.x} ${from.y} A ${RADIUS} ${RADIUS} 0 ${largeArc} 1 ${to.x} ${to.y} Z`,
-      label: polarPoint(index * segment, 61),
+      label: polarPoint(index * segment, LABEL_RADIUS),
       lines: labelLines(category.name.toUpperCase()),
+      Icono: iconoDe(category.name),
     }
   })
 
-  const labelSize = (lines: string[]) => {
-    const longest = Math.max(...lines.map((line) => line.length))
-    if (longest > 12) {
-      return 7.2
-    }
-    if (longest > 9) {
-      return 8.4
-    }
-    return 10
-  }
-
   return (
-    <div
-      className="wheel-shell"
-      role="img"
-      aria-label={`Ruleta de categorías: ${categories.map((category) => category.name).join(', ')}`}
-    >
+    <div className="wheel-shell">
       <div
         className="wheel-rotor"
-        style={{
-          transform: `rotate(${rotation}deg)`,
-          transition: spinning
-            ? `transform ${WHEEL_SPIN_MS}ms cubic-bezier(0.15, 0.6, 0.1, 1)`
-            : 'none',
-        }}
+        role="img"
+        aria-label={`Ruleta de categorías: ${categories.map((category) => category.name).join(', ')}`}
+        style={{ transform: `rotate(${rotation}deg)`, transition }}
       >
         <svg viewBox="-110 -110 220 220" className="size-full" aria-hidden="true">
           <defs>
@@ -89,29 +131,51 @@ export function Wheel({ categories, rotation, spinning, roundNumber, totalRounds
 
           <circle r={RADIUS} fill={`url(#${gradientId})`} />
 
-          {segments.map(({ category, label, lines }) => {
+          {segments.map(({ category, label, lines, Icono }) => {
             const fontSize = labelSize(lines)
+            const lineHeight = fontSize + 1
+            // Bloque ícono + texto centrado en (0, 0) para que gire sobre su centro.
+            const alto = ICON_SIZE + 2 + lines.length * lineHeight
+            const top = -alto / 2
 
             return (
-              <g key={category.id}>
-                {lines.map((line, lineIndex) => (
-                  <text
-                    key={`${line}-${lineIndex}`}
-                    x={label.x}
-                    y={lines.length === 1 ? label.y : label.y - 4 + lineIndex * (fontSize + 1)}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fill="#07130e"
-                    style={{
-                      fontFamily: 'var(--font-display)',
-                      fontWeight: 900,
-                      fontSize,
-                      letterSpacing: '0.02em',
-                    }}
-                  >
-                    {line}
-                  </text>
-                ))}
+              <g key={category.id} transform={`translate(${label.x} ${label.y})`}>
+                {/*
+                  Contragiro: el bloque gira lo mismo que la ruleta pero al revés, con la
+                  misma duración y curva. Así los nombres quedan siempre derechos,
+                  durante y después del giro, sin importar dónde frene.
+                */}
+                <g
+                  className="wheel-label"
+                  style={{ transform: `rotate(${-rotation}deg)`, transition }}
+                >
+                  <Icono
+                    x={-ICON_SIZE / 2}
+                    y={top}
+                    width={ICON_SIZE}
+                    height={ICON_SIZE}
+                    color="#07130e"
+                    strokeWidth={2.4}
+                  />
+                  {lines.map((line, lineIndex) => (
+                    <text
+                      key={`${line}-${lineIndex}`}
+                      x={0}
+                      y={top + ICON_SIZE + 2 + lineIndex * lineHeight + lineHeight / 2}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill="#07130e"
+                      style={{
+                        fontFamily: 'var(--font-display)',
+                        fontWeight: 900,
+                        fontSize,
+                        letterSpacing: '0.02em',
+                      }}
+                    >
+                      {line}
+                    </text>
+                  ))}
+                </g>
               </g>
             )
           })}
@@ -122,9 +186,21 @@ export function Wheel({ categories, rotation, spinning, roundNumber, totalRounds
       </div>
 
       <div className="wheel-pointer" aria-hidden="true" />
-      <div className="wheel-hub" aria-hidden="true">
-        {roundNumber}/{totalRounds}
-      </div>
+      {onSpin ? (
+        <button
+          type="button"
+          className="wheel-hub wheel-hub-button"
+          onClick={onSpin}
+          disabled={!canSpin}
+          aria-label={`Girar la ruleta (ronda ${roundNumber} de ${totalRounds})`}
+        >
+          {roundNumber}/{totalRounds}
+        </button>
+      ) : (
+        <div className="wheel-hub" aria-hidden="true">
+          {roundNumber}/{totalRounds}
+        </div>
+      )}
     </div>
   )
 }
