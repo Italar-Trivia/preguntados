@@ -1,6 +1,10 @@
 /**
  * La ruleta dibuja el segmento 0 centrado arriba (donde está el puntero) cuando
- * la rotación es 0. Cada segmento ocupa `360 / count` grados en sentido horario.
+ * la rotación es 0. Cada segmento ocupa `360 / count` grados en sentido horario
+ * y está CENTRADO en `index * 360 / count`: va de `centro - mitad` a
+ * `centro + mitad` (igual que en Wheel.tsx). Estos cálculos tienen que usar la
+ * misma geometría que el dibujo, si no la ruleta frena en una categoría y
+ * anuncia la de al lado.
  */
 
 export function segmentAngle(count: number): number {
@@ -11,14 +15,15 @@ export function segmentAngle(count: number): number {
  * Devuelve la rotación final para que el segmento `index` quede debajo del
  * puntero, sumando vueltas completas para que el giro se sienta generoso.
  *
- * `offset` desplaza el descanso dentro del segmento (0 a 1) sin salirse de él.
+ * `offset` es dónde frena dentro del segmento: 0 = borde de entrada, 0,5 = centro,
+ * 1 = borde de salida. Se acota a 0,1–0,9 para no frenar justo sobre una línea.
  */
 export function computeTargetRotation(
   currentRotation: number,
   index: number,
   count: number,
   turns = 4,
-  offset = 0,
+  offset = 0.5,
 ): number {
   if (count <= 0) {
     return currentRotation
@@ -26,8 +31,10 @@ export function computeTargetRotation(
 
   const segment = segmentAngle(count)
   const safeIndex = ((index % count) + count) % count
-  const clampedOffset = Math.min(Math.max(offset, 0), 0.8)
-  const targetMod = (360 - safeIndex * segment - clampedOffset * segment + 720) % 360
+  const clampedOffset = Math.min(Math.max(offset, 0.1), 0.9)
+  // Ángulo de la ruleta que tiene que quedar bajo el puntero (segmento centrado).
+  const pointerAngle = safeIndex * segment + (clampedOffset - 0.5) * segment
+  const targetMod = ((-pointerAngle % 360) + 360) % 360
   const currentMod = ((currentRotation % 360) + 360) % 360
   const delta = (targetMod - currentMod + 360) % 360
 
@@ -41,9 +48,11 @@ export function indexAtRotation(rotation: number, count: number): number {
   }
 
   const segment = segmentAngle(count)
+  // Ángulo de la ruleta bajo el puntero; se corre medio segmento porque cada
+  // segmento está centrado en su ángulo.
   const normalized = ((-rotation % 360) + 360) % 360
 
-  return Math.min(Math.floor(normalized / segment), count - 1)
+  return Math.floor((normalized + segment / 2) / segment) % count
 }
 
 /** Punto sobre la circunferencia, con 0° arriba y ángulos en sentido horario. */

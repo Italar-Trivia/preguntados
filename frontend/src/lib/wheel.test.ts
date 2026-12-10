@@ -46,6 +46,38 @@ describe('computeTargetRotation', () => {
   })
 })
 
+describe('la ruleta frena dentro del gajo dibujado', () => {
+  // Geometría del dibujo (Wheel.tsx): el gajo i está centrado en i * segmento.
+  const distanciaAlCentro = (rotation: number, index: number, count: number) => {
+    const segmento = segmentAngle(count)
+    const bajoPuntero = ((-rotation % 360) + 360) % 360
+    const diferencia = Math.abs(bajoPuntero - index * segmento) % 360
+    return Math.min(diferencia, 360 - diferencia)
+  }
+
+  it.each([3, 5, 6, 7, 8])('con %i categorías, en miles de giros', (count) => {
+    const segmento = segmentAngle(count)
+    let rotation = 0
+    for (let giro = 0; giro < 3000; giro += 1) {
+      const index = Math.floor(Math.random() * count)
+      const offset = 0.2 + Math.random() * 0.6
+      rotation = computeTargetRotation(rotation, index, count, 5, offset)
+      // Queda dentro del gajo y con margen respecto de las líneas.
+      expect(distanciaAlCentro(rotation, index, count)).toBeLessThanOrEqual(segmento * 0.3 + 1e-6)
+      expect(indexAtRotation(rotation, count)).toBe(index)
+    }
+  })
+
+  it('aun con desplazamientos extremos no cruza al gajo vecino', () => {
+    for (const offset of [-1, 0, 0.999, 1, 2]) {
+      for (let index = 0; index < 6; index += 1) {
+        const rotation = computeTargetRotation(0, index, 6, 4, offset)
+        expect(distanciaAlCentro(rotation, index, 6)).toBeLessThan(30)
+      }
+    }
+  })
+})
+
 describe('indexAtRotation', () => {
   it('calcula el segmento en el puntero', () => {
     expect(indexAtRotation(0, 5)).toBe(0)
@@ -58,9 +90,14 @@ describe('indexAtRotation', () => {
     expect(indexAtRotation(-360 * 3 - 72, 5)).toBe(1)
   })
 
-  it('acota índices con rotaciones extremas', () => {
-    expect(indexAtRotation(0.0001, 5)).toBe(4)
+  it('usa segmentos centrados, igual que el dibujo', () => {
+    // El segmento 0 va de -36° a 36°: a ambos lados del cero sigue siendo el 0.
+    expect(indexAtRotation(0.0001, 5)).toBe(0)
     expect(indexAtRotation(-0.0001, 5)).toBe(0)
+    expect(indexAtRotation(-35.9, 5)).toBe(0)
+    expect(indexAtRotation(-36.1, 5)).toBe(1)
+    expect(indexAtRotation(35.9, 5)).toBe(0)
+    expect(indexAtRotation(36.1, 5)).toBe(4)
   })
 })
 

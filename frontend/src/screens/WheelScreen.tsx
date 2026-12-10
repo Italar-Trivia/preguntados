@@ -110,7 +110,8 @@ export function WheelScreen() {
 
     const foundIndex = categories.findIndex((category) => category.id === nextRound.category.id)
     const index = foundIndex >= 0 ? foundIndex : 0
-    const offset = 0.15 + Math.random() * 0.5
+    // Frena en algún punto entre el 20 % y el 80 % del gajo, nunca sobre una línea.
+    const offset = 0.2 + Math.random() * 0.6
     // La categoría ya está elegida; acá solo calculamos dónde frenar la ruleta.
     const nextRotation = computeTargetRotation(
       rotationRef.current,
