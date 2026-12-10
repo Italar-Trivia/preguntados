@@ -12,7 +12,8 @@ import { useReducedMotion } from '../lib/useReducedMotion'
 import { computeTargetRotation, indexAtRotation } from '../lib/wheel'
 
 /** Pausa para mostrar la categoría que salió antes de pasar a la pregunta. */
-const REVEAL_MS = 1200
+/** Tiempo que se muestra la categoría animada antes de pasar a la pregunta. */
+const REVEAL_MS = 2300
 
 /** Ángulo actual (grados) de un elemento rotado con CSS, leído de su matriz. */
 function currentAngle(element: Element): number | null {
@@ -155,6 +156,7 @@ export function WheelScreen() {
         totalRounds={totalRounds}
         onSpin={handleSpin}
         canSpin={!busy && categories.length > 0}
+        revealed={landed}
       />
 
       <div className="flex min-h-28 w-full max-w-md flex-col items-center gap-3">

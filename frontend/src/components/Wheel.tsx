@@ -1,16 +1,6 @@
 import { useId } from 'react'
-import {
-  BookOpen,
-  Building2,
-  CircleHelp,
-  FlaskConical,
-  Globe,
-  Music,
-  Tractor,
-  Volleyball,
-  type LucideIcon,
-} from 'lucide-react'
 import { labelLines, polarPoint, segmentAngle } from '../lib/wheel'
+import { CategoryArt } from './CategoryArt'
 
 interface WheelCategory {
   id: number
@@ -28,37 +18,19 @@ interface WheelProps {
   onSpin?: () => void
   /** false mientras no se puede girar (por ejemplo, durante un giro). */
   canSpin?: boolean
+  /** Categoría que salió: se muestra grande y animada, tapando la ruleta. */
+  revealed?: WheelCategory | null
 }
 
 const RADIUS = 96
 /** Distancia del centro a la que se ubica cada etiqueta (ícono + nombre). */
 const LABEL_RADIUS = 60
-const ICON_SIZE = 17
+const ICON_SIZE = 24
 
 /** Duración del giro de la ruleta (ms). */
 // oxlint-disable-next-line react/only-export-components
 export const WHEEL_SPIN_MS = 3200
 const SPIN_EASING = 'cubic-bezier(0.15, 0.6, 0.1, 1)'
-
-/** Ícono de cada categoría, al estilo de los juegos de preguntas. */
-const ICONOS: Record<string, LucideIcon> = {
-  deportes: Volleyball,
-  agricultura: Tractor,
-  'cultura general': BookOpen,
-  paises: Globe,
-  ciencia: FlaskConical,
-  musica: Music,
-  'nuestra empresa': Building2,
-}
-
-const normalizar = (texto: string) =>
-  texto
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .trim()
-
-const iconoDe = (nombre: string): LucideIcon => ICONOS[normalizar(nombre)] ?? CircleHelp
 
 const labelSize = (lines: string[]) => {
   const longest = Math.max(...lines.map((line) => line.length))
@@ -79,6 +51,7 @@ export function Wheel({
   totalRounds,
   onSpin,
   canSpin = true,
+  revealed = null,
 }: WheelProps) {
   const gradientId = `wheel-shade-${useId().replace(/:/g, '')}`
   const segment = segmentAngle(categories.length)
@@ -96,7 +69,6 @@ export function Wheel({
       path: `M 0 0 L ${from.x} ${from.y} A ${RADIUS} ${RADIUS} 0 ${largeArc} 1 ${to.x} ${to.y} Z`,
       label: polarPoint(index * segment, LABEL_RADIUS),
       lines: labelLines(category.name.toUpperCase()),
-      Icono: iconoDe(category.name),
     }
   })
 
@@ -131,7 +103,7 @@ export function Wheel({
 
           <circle r={RADIUS} fill={`url(#${gradientId})`} />
 
-          {segments.map(({ category, label, lines, Icono }) => {
+          {segments.map(({ category, label, lines }) => {
             const fontSize = labelSize(lines)
             const lineHeight = fontSize + 1
             // Bloque ícono + texto centrado en (0, 0) para que gire sobre su centro.
@@ -149,13 +121,12 @@ export function Wheel({
                   className="wheel-label"
                   style={{ transform: `rotate(${-rotation}deg)`, transition }}
                 >
-                  <Icono
+                  <CategoryArt
+                    categoria={category.name}
                     x={-ICON_SIZE / 2}
                     y={top}
                     width={ICON_SIZE}
                     height={ICON_SIZE}
-                    color="#07130e"
-                    strokeWidth={2.4}
                   />
                   {lines.map((line, lineIndex) => (
                     <text
@@ -201,6 +172,19 @@ export function Wheel({
           {roundNumber}/{totalRounds}
         </div>
       )}
+
+      {revealed ? (
+        // La categoría que salió ocupa toda la ruleta, con su ilustración animada.
+        <div
+          key={revealed.id}
+          className="wheel-reveal"
+          style={{ ['--reveal-color' as string]: revealed.color }}
+          aria-hidden="true"
+        >
+          <CategoryArt categoria={revealed.name} animado className="wheel-reveal-art" />
+          <span className="wheel-reveal-name">{revealed.name}</span>
+        </div>
+      ) : null}
     </div>
   )
 }
