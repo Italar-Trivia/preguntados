@@ -211,6 +211,81 @@ export function playCategory(): void {
   tone({ freq: 1567.98, type: 'sine', at: 0.32, dur: 0.5, vol: 0.12 })
 }
 
+function cuerdaPulsada(freq: number, at: number, volumen: number): void {
+  tone({ freq, at, type: 'triangle', dur: 1.1, vol: volumen, attack: 0.003 })
+  tone({ freq, at, type: 'sawtooth', lowpass: 1800, dur: 0.24, vol: volumen * 0.55, attack: 0.002 })
+}
+
+/** Sonido característico de la categoría que salió (≈1-1,8 s). */
+export function playCategorySound(categoria: string): void {
+  if (!ready()) {
+    return
+  }
+
+  const nombre = categoria.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
+  switch (nombre) {
+    case 'deportes':
+      // Trino del silbato y rebotes cada vez más juntos.
+      for (const [i, freq] of [1510, 1770, 1530, 1810, 1560, 1840].entries()) {
+        tone({ freq, at: i * 0.064, dur: 0.09, vol: 0.105, slideTo: freq * 1.06 })
+      }
+      for (const [i, at] of [0.56, 0.82, 1.01, 1.15].entries()) {
+        tone({ freq: 165, slideTo: 60, type: 'triangle', at, dur: 0.12, vol: 0.16 - i * 0.025 })
+      }
+      break
+    case 'agricultura':
+      for (const [i, at] of [0, 0.22, 0.41, 0.57, 0.71, 0.83, 0.94].entries()) {
+        tone({ freq: 63 + i * 4, type: 'sawtooth', lowpass: 410, at, dur: 0.17, vol: 0.16 })
+        noise({ at, dur: 0.14, vol: 0.15, from: 450, to: 170, q: 0.8 })
+      }
+      tone({ freq: 285, type: 'sawtooth', lowpass: 1050, at: 1.08, dur: 0.34, vol: 0.16, attack: 0.025 })
+      tone({ freq: 359, type: 'triangle', at: 1.08, dur: 0.29, vol: 0.06 })
+      break
+    case 'cultura general':
+      for (const [i, at] of [0, 0.18, 0.39, 0.62].entries()) {
+        noise({ at, dur: 0.21, vol: 0.23, from: 3300 - i * 250, to: 800, q: 0.65 })
+      }
+      tone({ freq: 1046.5, at: 0.87, dur: 0.62, vol: 0.17 })
+      tone({ freq: 2093, at: 0.87, dur: 0.24, vol: 0.035 })
+      break
+    case 'paises':
+      noise({ dur: 0.43, vol: 0.20, from: 300, to: 2300, q: 0.65 })
+      noise({ at: 0.24, dur: 0.59, vol: 0.22, from: 2300, to: 320, q: 0.65 })
+      for (const [i, freq] of [587.33, 739.99, 880].entries()) {
+        tone({ freq, type: 'triangle', at: 0.69 + i * 0.13, dur: 0.44, vol: 0.12 })
+      }
+      break
+    case 'ciencia':
+      for (const [i, at] of [0, 0.22, 0.39, 0.56, 0.70, 0.82, 0.94].entries()) {
+        const freq = 165 + i * 37 + Math.random() * 100
+        tone({ freq, slideTo: freq * 2.15, at, dur: 0.18, vol: 0.11, attack: 0.016 })
+      }
+      tone({ freq: 490, slideTo: 92, at: 1.09, dur: 0.18, vol: 0.17 })
+      noise({ at: 1.09, dur: 0.19, vol: 0.13, from: 1500, to: 260 })
+      break
+    case 'musica': {
+      // Mi menor abierto, de la sexta cuerda a la primera, con un segundo rasgueo suave.
+      const cuerdas = [82.41, 123.47, 164.81, 196, 246.94, 329.63]
+      cuerdas.forEach((freq, i) => {
+        cuerdaPulsada(freq, i * 0.018, 0.064)
+        cuerdaPulsada(freq, 0.48 + (5 - i) * 0.023, 0.047)
+      })
+      break
+    }
+    case 'nuestra empresa':
+      tone({ freq: 783.99, at: 0, dur: 0.96, vol: 0.18 })
+      tone({ freq: 1584, at: 0, dur: 0.49, vol: 0.055 })
+      tone({ freq: 2345, at: 0, dur: 0.22, vol: 0.025 })
+      for (const at of [0.74, 0.96, 1.16]) {
+        noise({ at, dur: 0.07, vol: 0.14, from: 2500, to: 900 })
+        tone({ freq: 540, slideTo: 295, type: 'triangle', at, dur: 0.10, vol: 0.10 })
+      }
+      break
+    default:
+      playCategory()
+  }
+}
+
 /** Respuesta correcta: "ding-ding" de campanita. */
 export function playCorrect(): void {
   const bell = (freq: number, at: number) => {

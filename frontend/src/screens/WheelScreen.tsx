@@ -7,7 +7,7 @@ import { ScoreCounter } from '../components/ScoreCounter'
 import { WHEEL_SPIN_MS, Wheel } from '../components/Wheel'
 import { useGame } from '../game/GameContext'
 import type { Category } from '../game/types'
-import { playCategory, playSpinStart, playTick, unlockAudio } from '../lib/sound'
+import { playCategorySound, playSpinStart, playTick, unlockAudio } from '../lib/sound'
 import { useReducedMotion } from '../lib/useReducedMotion'
 import { computeTargetRotation, indexAtRotation } from '../lib/wheel'
 
@@ -132,7 +132,7 @@ export function WheelScreen() {
       stopTicking()
       setSpinning(false)
       setLanded(nextRound.category)
-      playCategory()
+      playCategorySound(nextRound.category.name)
     }, spinMs + 60)
 
     later(() => beginRound(nextRound), spinMs + 60 + REVEAL_MS)

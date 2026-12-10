@@ -111,14 +111,21 @@ function Musica() {
   return (
     <>
       <g className="cat-art-latido">
-        <path d="M12 61c0-11 8-15 17-17l29-29 11 11-29 30c2 10-1 19-9 24-13 7-23-6-19-19Z" fill="#ed62a2" />
-        <path d="M12 64c4 10 16 12 24 1-1 11-10 18-18 14-5-3-7-9-6-15Z" fill="#b73d91" stroke="none" />
-        <circle cx="29" cy="58" r="6" fill="#60349f" strokeWidth="3" />
-        <path d="m24 66 40-41m-35 45 39-42" fill="none" stroke="#fff2d7" strokeWidth="2.5" />
-        <path d="m56 19 10-12 13 8-11 15Z" fill="#69dfff" />
-        <path d="m63 18 4-5m2 10 4-5" strokeWidth="2.5" />
+        {/* Giro y escala con pivote fijo en el centro: así la guitarra entra entera y no se corre al animarse. */}
+        <g style={{ transformBox: 'view-box', transformOrigin: '50px 50px', transform: 'rotate(22deg) scale(0.84)' }}>
+          <path d="M50 40c-12 0-18 6-17 13 0 5 4 8 0 12-5 5-7 9-7 15 0 12 10 17 24 17s24-5 24-17c0-6-2-10-7-15-4-4 0-7 0-12 1-7-5-13-17-13Z" fill="#ffab49" />
+          <path d="M29 82c6 9 34 12 42-4v2c0 10-8 14-21 14-12 0-19-3-21-12Z" fill="#c45a30" stroke="none" />
+          <path d="M39 51q1-4 5-5M33 77q1-4 5-7" fill="none" stroke="#ffe29b" strokeWidth="3" />
+          <circle cx="50" cy="62" r="8" fill="#1d1440" stroke="#ffe29b" strokeWidth="2.5" />
+          <rect x="44" y="19" width="12" height="36" rx="2" fill="#9c4e37" strokeWidth="3.5" />
+          <path d="M45 30h10m-10 8h10m-10 8h10" stroke="#eab676" strokeWidth="1.5" />
+          <path d="M39 9h22M39 17h22M39 24h22" strokeWidth="3" />
+          <rect x="42" y="4" width="16" height="24" rx="4" fill="#dc713b" strokeWidth="3.5" />
+          <rect x="39" y="76" width="22" height="7" rx="2.5" fill="#542b35" strokeWidth="2.5" />
+          <path className="cat-art-cuerdas" d="M46 12v67m1.6-62v62m1.6-56v56m1.6-56v56m1.6-62v62m1.6-67v67" fill="none" stroke="#fff2c4" strokeWidth=".65" opacity=".84" />
+        </g>
       </g>
-      <path className="cat-art-notas" d="M69 50v20c-4-3-11-1-11 4 0 6 12 6 12-1V57l13-4v10c-5-2-11 0-11 4 0 7 12 6 12-1V45Z" fill="#63e2da" strokeWidth="3" />
+      <path className="cat-art-notas" d="M19 20v13c-4-2-9 0-9 4 0 5 10 5 10-1V25l10-3v8c-4-2-9 0-9 4 0 5 10 5 10-1V16Z" fill="#63e2da" strokeWidth="2.5" />
     </>
   )
 }
