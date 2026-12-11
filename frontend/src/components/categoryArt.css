@@ -26,13 +26,14 @@
   .cat-art-animado .cat-art-latido { animation: cat-art-pulso 600ms ease-in-out infinite; }
   .cat-art-animado .cat-art-cuerdas { animation: cat-art-vibracion 600ms linear infinite; }
   .cat-art-animado .cat-art-notas { animation: cat-art-flotar 900ms ease-out infinite; }
-  .cat-art-animado .cat-art-ventana { animation: cat-art-luces 1200ms steps(1) infinite; }
-  .cat-art-animado .cat-art-ventana:nth-child(2n) { animation-delay: -300ms; }
-  .cat-art-animado .cat-art-ventana:nth-child(n + 3) { animation-delay: -600ms; }
-  .cat-art-animado .cat-art-bandera {
-    transform-origin: left center;
-    animation: cat-art-flamear 600ms ease-in-out infinite;
+  .cat-art-animado .cat-art-maletin { animation: cat-art-caida-maletin 440ms ease-out both; }
+  .cat-art-animado .cat-art-maletin-tapa {
+    transform-origin: center bottom;
+    animation: cat-art-abrir-maletin 320ms 540ms ease-out both;
   }
+  .cat-art-animado .cat-art-maletin-fuelle { animation: cat-art-mostrar-fuelle 240ms 560ms ease-out both; }
+  .cat-art-animado .cat-art-maletin-premio { animation: cat-art-salir-premio 1060ms 720ms ease-out both; }
+  .cat-art-animado .cat-art-maletin-destello path { animation: cat-art-brillo 1050ms 1780ms ease-in-out infinite; }
 }
 
 @keyframes cat-art-rebote {
@@ -105,12 +106,28 @@
   26%, 100% { transform: translateX(0); filter: none; }
 }
 
-@keyframes cat-art-luces {
-  0%, 70% { fill: #fff3a4; }
-  40% { fill: #318ac4; }
+@keyframes cat-art-caida-maletin {
+  0% { transform: translateY(-19px); animation-timing-function: ease-in; }
+  46% { transform: translateY(4px) scale(1.07, .91); }
+  72% { transform: translateY(-7px) scale(.98, 1.02); }
+  100% { transform: none; }
 }
 
-@keyframes cat-art-flamear {
-  0%, 100% { transform: skewY(-7deg) scaleX(.94); }
-  50% { transform: skewY(7deg) scaleX(.86); }
+@keyframes cat-art-abrir-maletin {
+  0% { transform: none; }
+  25% { transform: translateY(-3px) scaleY(.92); }
+  76% { transform: translateY(-22px) scaleY(.48); }
+  100% { transform: translateY(-20px) scaleY(.55); }
+}
+
+@keyframes cat-art-mostrar-fuelle {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cat-art-salir-premio {
+  0% { opacity: 0; transform: translateY(28px) scale(.18); }
+  20% { opacity: 1; transform: translateY(10px) scale(.7); }
+  46% { transform: translateY(2px) scale(1.04); }
+  100% { opacity: 1; transform: none; }
 }

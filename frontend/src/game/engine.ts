@@ -10,6 +10,37 @@ import type { AnswerResult, Category, GameResult, Round } from './types'
 export interface Rules {
   totalRounds: number
   questionSeconds: number
+  /** Cada cuántas preguntas normales aparece una bonus (0 = sin bonus). */
+  bonusEvery: number
+  /** Nombre de la categoría de las preguntas bonus (no va en la ruleta). */
+  bonusCategory: string
+}
+
+/** true si la ronda (1, 2, 3…) es una pregunta bonus: la 11, la 22, la 33… */
+export function isBonusRound(roundNumber: number, rules: Rules): boolean {
+  return rules.bonusEvery > 0 && roundNumber > 0 && roundNumber % (rules.bonusEvery + 1) === 0
+}
+
+/**
+ * Avance hacia la próxima pregunta bonus, para el contador.
+ * `hechas`: preguntas normales ya respondidas en el tramo actual (0 a bonusEvery).
+ * `faltan`: preguntas normales que quedan antes del bonus (0 = la próxima es bonus).
+ * null si ya no quedan bonus en la partida.
+ */
+export function bonusProgress(
+  roundsPlayed: number,
+  rules: Rules,
+): { hechas: number; faltan: number } | null {
+  if (rules.bonusEvery <= 0) {
+    return null
+  }
+  const tramo = rules.bonusEvery + 1
+  const proximoBonus = (Math.floor(roundsPlayed / tramo) + 1) * tramo
+  if (proximoBonus > rules.totalRounds) {
+    return null
+  }
+  const hechas = roundsPlayed % tramo
+  return { hechas, faltan: rules.bonusEvery - hechas }
 }
 
 interface CatalogOption {
@@ -93,9 +124,10 @@ export function buildCatalog(source: CategoriaFuente[]): CatalogCategory[] {
   })
 }
 
-export function playableCategories(catalog: CatalogCategory[]): Category[] {
+/** Categorías de la ruleta: con preguntas y sin la categoría bonus. */
+export function playableCategories(catalog: CatalogCategory[], bonusCategory = ''): Category[] {
   return catalog
-    .filter((category) => category.questions.length > 0)
+    .filter((category) => category.questions.length > 0 && category.name !== bonusCategory)
     .map(({ id, name, color, questionCount }) => ({ id, name, color, questionCount }))
 }
 
@@ -116,7 +148,10 @@ export interface GameSession {
   /** Identificador único y estable de la partida (se usa también en el ranking). */
   runId: string
   rules: Rules
+  /** Categorías de la ruleta (sin la bonus). */
   catalog: CatalogCategory[]
+  /** Categoría de las preguntas bonus (null si no tiene preguntas). */
+  bonus: CatalogCategory | null
   categories: Category[]
   usedQuestionIds: Set<number>
   roundsPlayed: number
@@ -140,14 +175,20 @@ export function createSession(
   rules: Rules,
   random: RandomFn = Math.random,
 ): GameSession {
-  const categories = playableCategories(catalog)
+  const categories = playableCategories(catalog, rules.bonusCategory)
   if (categories.length === 0) {
     throw new Error('Todavía no hay preguntas cargadas.')
   }
+  const bonus = catalog.find(
+    (category) => category.name === rules.bonusCategory && category.questions.length > 0,
+  )
   return {
     runId: nuevoId(random),
     rules,
-    catalog: catalog.filter((category) => category.questions.length > 0),
+    catalog: catalog.filter(
+      (category) => category.questions.length > 0 && category.name !== rules.bonusCategory,
+    ),
+    bonus: bonus ?? null,
     categories,
     usedQuestionIds: new Set(),
     roundsPlayed: 0,
@@ -181,25 +222,39 @@ export function spinRound(session: GameSession, now: number = ahora()): Round {
     return session.current.round
   }
 
-  let available = session.catalog.filter((category) =>
-    category.questions.some((q) => !session.usedQuestionIds.has(q.id)),
-  )
-  if (available.length === 0) {
-    // Si hay menos preguntas que rondas, se permite repetir.
-    session.usedQuestionIds.clear()
-    available = session.catalog
-  }
+  const roundNumber = session.roundsPlayed + 1
+  // Las rondas bonus salen de la categoría bonus (si no tiene preguntas, se juega normal).
+  const esBonus = isBonusRound(roundNumber, session.rules) && session.bonus !== null
+  const libres = (category: CatalogCategory) =>
+    category.questions.filter((q) => !session.usedQuestionIds.has(q.id))
 
-  const category = pick(available, session.random)
-  const question = pick(
-    category.questions.filter((q) => !session.usedQuestionIds.has(q.id)),
-    session.random,
-  )
+  let category: CatalogCategory
+  let candidatas: CatalogQuestion[]
+  if (esBonus) {
+    category = session.bonus!
+    candidatas = libres(category)
+    // Si ya salieron todas las bonus, se permite repetirlas.
+    if (candidatas.length === 0) {
+      candidatas = category.questions
+    }
+  } else {
+    let available = session.catalog.filter((c) => libres(c).length > 0)
+    if (available.length === 0) {
+      // Si hay menos preguntas que rondas, se permite repetir (solo las normales).
+      for (const c of session.catalog) {
+        c.questions.forEach((q) => session.usedQuestionIds.delete(q.id))
+      }
+      available = session.catalog
+    }
+    category = pick(available, session.random)
+    candidatas = libres(category)
+  }
+  const question = pick(candidatas, session.random)
   session.usedQuestionIds.add(question.id)
 
   const round: Round = {
-    roundId: `r${session.roundsPlayed + 1}-${question.id}`,
-    roundNumber: session.roundsPlayed + 1,
+    roundId: `r${roundNumber}-${question.id}`,
+    roundNumber,
     totalRounds: session.rules.totalRounds,
     category: {
       id: category.id,
@@ -207,6 +262,7 @@ export function spinRound(session: GameSession, now: number = ahora()): Round {
       color: category.color,
       questionCount: category.questionCount,
     },
+    ...(esBonus ? { bonus: true } : {}),
     question: {
       id: question.id,
       prompt: question.prompt,
@@ -334,7 +390,9 @@ export function snapshotSession(session: GameSession): SessionSnapshot {
 function mismasReglas(a: Rules, b: Rules): boolean {
   return (
     a.totalRounds === b.totalRounds &&
-    a.questionSeconds === b.questionSeconds
+    a.questionSeconds === b.questionSeconds &&
+    a.bonusEvery === b.bonusEvery &&
+    a.bonusCategory === b.bonusCategory
   )
 }
 
@@ -436,7 +494,7 @@ function restaurar(
     // Se busca la pregunta y se verifica que siga siendo idéntica
     // (por si cambió el archivo de preguntas entre medio). Si cambió,
     // se descarta esa ronda y el jugador vuelve a girar la ruleta.
-    const question = session.catalog
+    const question = [...session.catalog, ...(session.bonus ? [session.bonus] : [])]
       .flatMap((category) => category.questions)
       .find((q) => q.id === current.questionId)
     if (question && rondaCoincide(current.round, question)) {

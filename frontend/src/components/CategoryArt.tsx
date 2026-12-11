@@ -130,23 +130,35 @@ function Musica() {
   )
 }
 
-function Edificio() {
+function Maletin() {
   return (
-    <>
-      <path d="M51 34V11" fill="none" />
-      <path className="cat-art-bandera" d="M52 12q8-5 14-1t14-1v14q-8 5-14 1t-14 1Z" fill="#f16c9c" strokeWidth="3" />
-      <path d="M13 86V58h18v28m38 0V51h18v35" fill="#a98cf3" />
-      <path d="M27 86V38q0-7 7-7h32q7 0 7 7v48Z" fill="#51d9ed" />
-      <path d="M63 35h3q3 0 3 3v44h-6Z" fill="#348ee2" stroke="none" />
-      <path d="M43 86V71h14v15" fill="#5b47a2" strokeWidth="3" />
-      <g fill="#fff3a4" strokeWidth="2.5">
-        <rect className="cat-art-ventana" x="34" y="41" width="9" height="8" rx="2" />
-        <rect className="cat-art-ventana" x="56" y="41" width="9" height="8" rx="2" />
-        <rect className="cat-art-ventana" x="34" y="55" width="9" height="8" rx="2" />
-        <rect className="cat-art-ventana" x="56" y="55" width="9" height="8" rx="2" />
+    <g className="cat-art-maletin">
+      <path className="cat-art-maletin-fuelle" d="m14 59 9-19h54l9 19Z" fill="#492133" opacity="0" />
+      <g className="cat-art-maletin-tapa">
+        <path d="M36 42V31q0-7 7-7h14q7 0 7 7v11h-8V32H44v10Z" fill="#e6a368" />
+        <path d="M14 60v-9q0-11 11-11h50q11 0 11 11v9Z" fill="#c56a48" />
+        <path d="M23 49q1-4 6-4h17" fill="none" stroke="#ffbd83" strokeWidth="3.5" />
       </g>
-      <path d="M9 86h82" fill="none" />
-    </>
+      <path d="M14 59h72v17q0 11-11 11H25q-11 0-11-11Z" fill="#953f40" />
+      <path d="M18 74q2 7 10 7h44q8 0 10-7v3q0 7-8 7H26q-8 0-8-7Z" fill="#71303d" stroke="none" />
+      <path d="M25 76h50" stroke="#f3ac76" strokeWidth="2.5" strokeDasharray="3 4" />
+      <g fill="#ffcf58" strokeWidth="3">
+        <rect x="26" y="54" width="12" height="14" rx="3" />
+        <rect x="62" y="54" width="12" height="14" rx="3" />
+      </g>
+      <g className="cat-art-maletin-premio" opacity="0">
+        <g className="cat-art-maletin-destello" fill="#fff098" strokeWidth="2.5">
+          <path d="M17 23q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7Z" />
+          <path d="M82 8q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9Z" />
+          <circle cx="27" cy="13" r="2.5" fill="#ffcf58" />
+        </g>
+        <g strokeWidth="3">
+          <circle cx="51" cy="25" r="17" fill="#ffcf58" />
+          <path d="M39 22q4-8 12-8" fill="none" stroke="#fff4b4" />
+          <path d="M40 26h10m-5-5v10m10-9 4-4v14" fill="none" />
+        </g>
+      </g>
+    </g>
   )
 }
 
@@ -175,7 +187,7 @@ export function CategoryArt({ categoria, animado = false, ...props }: CategoryAr
     case 'paises': dibujo = <Planeta recorte={recorte} />; break
     case 'ciencia': dibujo = <Matraz />; break
     case 'musica': dibujo = <Musica />; break
-    case 'nuestra empresa': dibujo = <Edificio />; break
+    case 'nuestra empresa': dibujo = <Maletin />; break
     default: dibujo = <Pregunta />
   }
 

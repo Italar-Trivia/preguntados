@@ -273,12 +273,17 @@ export function playCategorySound(categoria: string): void {
       break
     }
     case 'nuestra empresa':
-      tone({ freq: 783.99, at: 0, dur: 0.96, vol: 0.18 })
-      tone({ freq: 1584, at: 0, dur: 0.49, vol: 0.055 })
-      tone({ freq: 2345, at: 0, dur: 0.22, vol: 0.025 })
-      for (const at of [0.74, 0.96, 1.16]) {
-        noise({ at, dur: 0.07, vol: 0.14, from: 2500, to: 900 })
-        tone({ freq: 540, slideTo: 295, type: 'triangle', at, dur: 0.10, vol: 0.10 })
+      for (const [i, at] of [0.48, 0.59].entries()) {
+        noise({ at, dur: 0.045, vol: 0.095, from: 3600, to: 1400 })
+        tone({ freq: 650 + i * 100, slideTo: 300, type: 'triangle', at, dur: 0.065, vol: 0.11, attack: 0.002 })
+      }
+      for (const [i, freq] of [523.25, 659.25, 783.99, 1046.5].entries()) {
+        const at = 0.71 + i * 0.095
+        tone({ freq, type: 'triangle', at, dur: 0.32, vol: 0.135 })
+        tone({ freq: freq * 2.01, at, dur: 0.22, vol: 0.04 })
+      }
+      for (const [i, freq] of [1318.51, 1567.98, 2093].entries()) {
+        tone({ freq, at: 1.12 + i * 0.07, dur: 0.36, vol: 0.05 })
       }
       break
     default:

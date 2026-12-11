@@ -5,12 +5,14 @@ interface ProgressDotsProps {
   results: boolean[]
   total: number
   active?: number
+  /** Marca las posiciones que son preguntas bonus (en dorado). */
+  isBonus?: (index: number) => boolean
 }
 
 /** A partir de esta cantidad se usa una barra segmentada en vez de círculos. */
 const MAX_DOTS = 12
 
-export function ProgressDots({ results, total, active }: ProgressDotsProps) {
+export function ProgressDots({ results, total, active, isBonus }: ProgressDotsProps) {
   const correct = results.filter(Boolean).length
   const label = `${correct} aciertos de ${total} preguntas`
 
@@ -20,15 +22,18 @@ export function ProgressDots({ results, total, active }: ProgressDotsProps) {
         {Array.from({ length: total }, (_, index) => {
           const answered = index < results.length
           const isActive = !answered && index === active
+          const bonus = isBonus?.(index) ?? false
           return (
             <span
               key={index}
               className={cn(
                 'h-2.5 flex-1 rounded-sm transition-colors',
+                // Las bonus se ven más altas y con borde dorado.
+                bonus && 'h-3.5 -mt-0.5 outline outline-2 outline-[#ffc94a]',
                 answered && results[index] && 'bg-ok',
                 answered && !results[index] && 'bg-bad',
                 isActive && 'animate-pulse-soft bg-led',
-                !answered && !isActive && 'bg-chalk/20',
+                !answered && !isActive && (bonus ? 'bg-[#ffc94a]/45' : 'bg-chalk/20'),
               )}
             />
           )

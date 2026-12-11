@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Sparkles } from 'lucide-react'
+import { BonusMeter } from '../components/BonusMeter'
 import { Button } from '../components/Button'
 import { ErrorBanner } from '../components/ErrorBanner'
 import { ProgressDots } from '../components/ProgressDots'
 import { ScoreCounter } from '../components/ScoreCounter'
 import { WHEEL_SPIN_MS, Wheel } from '../components/Wheel'
+import { bonusProgress, isBonusRound } from '../game/engine'
 import { useGame } from '../game/GameContext'
 import type { Category } from '../game/types'
 import { playCategorySound, playSpinStart, playTick, unlockAudio } from '../lib/sound'
 import { useReducedMotion } from '../lib/useReducedMotion'
 import { computeTargetRotation, indexAtRotation } from '../lib/wheel'
 
-/** Pausa para mostrar la categoría que salió antes de pasar a la pregunta. */
 /** Tiempo que se muestra la categoría animada antes de pasar a la pregunta. */
 const REVEAL_MS = 2300
+/** El bonus no gira: el maletín se muestra un poco más. */
+const BONUS_REVEAL_MS = 2700
 
 /** Ángulo actual (grados) de un elemento rotado con CSS, leído de su matriz. */
 function currentAngle(element: Element): number | null {
@@ -55,6 +58,9 @@ export function WheelScreen() {
   const roundNumber = results.length + 1
   const totalRounds = rules.totalRounds
   const busy = spinning || landed !== null
+  // Cada 10 preguntas normales toca una bonus: no se gira la ruleta.
+  const nextIsBonus = isBonusRound(roundNumber, rules)
+  const [landedBonus, setLandedBonus] = useState(false)
 
   /** Hace "tic" cada vez que un gajo pasa por debajo del puntero. */
   const startTicking = (count: number) => {
@@ -105,6 +111,15 @@ export function WheelScreen() {
     if (!nextRound) {
       return
     }
+    if (nextRound.bonus) {
+      // Pregunta bonus: aparece el maletín sobre la ruleta, sin girar.
+      setLandedBonus(true)
+      setLanded(nextRound.category)
+      playCategorySound(nextRound.category.name)
+      later(() => beginRound(nextRound), reducedMotion ? 600 : BONUS_REVEAL_MS)
+      return
+    }
+    setLandedBonus(false)
     setSpinning(true)
     playSpinStart()
 
@@ -142,11 +157,22 @@ export function WheelScreen() {
   return (
     <section className="screen flex w-full flex-col items-center gap-4 sm:gap-5">
       <div className="flex w-full max-w-xl flex-col items-center gap-2">
-        <ProgressDots results={results} total={totalRounds} active={roundNumber - 1} />
+        <ProgressDots
+          results={results}
+          total={totalRounds}
+          active={roundNumber - 1}
+          isBonus={(index) => isBonusRound(index + 1, rules)}
+        />
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-muted">
           Ronda {roundNumber} de {totalRounds}
         </p>
         <ScoreCounter results={results} total={totalRounds} />
+        <BonusMeter
+          progreso={bonusProgress(results.length, rules)}
+          cada={rules.bonusEvery}
+          categoria={rules.bonusCategory}
+          className="mb-3"
+        />
       </div>
 
       <Wheel
@@ -158,12 +184,15 @@ export function WheelScreen() {
         onSpin={handleSpin}
         canSpin={!busy && categories.length > 0}
         revealed={landed}
+        revealedBonus={landedBonus}
       />
 
       <div className="flex min-h-28 w-full max-w-md flex-col items-center gap-3">
         {landed ? (
           <div className="flex flex-col items-center gap-2" aria-live="assertive">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-muted">Salió</p>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-muted">
+              {landedBonus ? 'Pregunta bonus · +1 punto' : 'Salió'}
+            </p>
             <span
               className="category-badge category-reveal text-[clamp(1.4rem,4.5vw,2rem)]"
               style={{ backgroundColor: landed.color }}
@@ -180,12 +209,19 @@ export function WheelScreen() {
               disabled={!categories.length}
               className="min-w-52"
             >
-              {spinning ? 'Girando…' : 'Girar'}
-              {!spinning ? <ChevronRight className="size-6" aria-hidden="true" /> : null}
+              {spinning ? 'Girando…' : nextIsBonus ? 'Abrir el bonus' : 'Girar'}
+              {!spinning ? (
+                nextIsBonus ? (
+                  <Sparkles className="size-6" aria-hidden="true" />
+                ) : (
+                  <ChevronRight className="size-6" aria-hidden="true" />
+                )
+              ) : null}
             </Button>
             <p className="text-center text-sm text-muted">
-              La ruleta elige la categoría. Después tenés {rules.questionSeconds} segundos para
-              responder.
+              {nextIsBonus
+                ? `¡Pregunta bonus sobre ${rules.bonusCategory}! Si la acertás, suma 1 punto. Tenés ${rules.questionSeconds} segundos.`
+                : `La ruleta elige la categoría. Después tenés ${rules.questionSeconds} segundos para responder.`}
             </p>
           </>
         )}

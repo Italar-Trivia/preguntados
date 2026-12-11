@@ -967,6 +967,61 @@ const AGRICULTURA: PreguntaFuente[] = [
     opciones: ['10.000', '1.000', '100.000', '5.000'],
     dato: 'Es un cuadrado de 100 por 100 metros.',
   },
+  // Preguntas generales de la Trivia Despedida de Año 2026.
+  {
+    pregunta: '¿Qué es, en realidad, la fibra del algodón?',
+    opciones: ['Pelos que crecen de la semilla', 'Pétalos secos de la flor', 'Hojas modificadas', 'La corteza del tallo'],
+    dato: 'La desmotadora separa esa fibra de la semilla.',
+  },
+  {
+    pregunta: 'En una pulverizadora, ¿qué se expresa en litros por hectárea (L/ha)?',
+    opciones: ['El volumen de caldo aplicado', 'El consumo de gasoil', 'La capacidad del tanque', 'La velocidad de avance'],
+    dato: 'El caldo es la mezcla de agua y producto que sale por los picos.',
+  },
+  {
+    pregunta: '¿De qué país es originaria la marca John Deere?',
+    opciones: ['Estados Unidos', 'Alemania', 'Canadá', 'Brasil'],
+    dato: 'La empresa nació en 1837 en Illinois.',
+  },
+  {
+    pregunta: '¿Cómo se llama el instrumento que mide la lluvia?',
+    opciones: ['Pluviómetro', 'Barómetro', 'Anemómetro', 'Higrómetro'],
+    dato: '1 mm de lluvia equivale a 1 litro por m².',
+  },
+]
+
+/* ========================================================= NUESTRA EMPRESA */
+
+/**
+ * Preguntas BONUS: no están en la ruleta. Aparece una cada 10 preguntas
+ * normales (ver GAME_RULES.bonusEvery) y suma 1 punto si se acierta.
+ */
+const NUESTRA_EMPRESA: PreguntaFuente[] = [
+  {
+    pregunta: '¿Cuál de estos cultivos NO hacemos?',
+    opciones: ['Trigo sarraceno', 'Soja', 'Girasol', 'Algodón'],
+    dato: 'Soja, girasol y algodón sí forman parte de nuestros cultivos.',
+  },
+  {
+    pregunta: '¿Cuál es nuestro campo más grande?',
+    opciones: ['La Hamburguesa – Las Charatas', 'La Candela', 'Las Parrillas', 'Curva Novoa'],
+    dato: 'Suman 2.595 ha (La Hamburguesa 2.018 + Las Charatas 577). Le siguen La Candela con 1.919 ha, Las Parrillas con 1.169 y Curva Novoa con 655.',
+  },
+  {
+    pregunta: 'El empleado con más antigüedad en la empresa, ¿hace cuántos años nos acompaña?',
+    opciones: ['26 años', '18 años', '21 años', '30 años'],
+    dato: 'Es Darío Maldonado, que nos acompaña hace 26 años.',
+  },
+  {
+    pregunta: '¿Cuál es nuestro lote más grande?',
+    opciones: ['Lote 12 – La Candela', 'Lote Sarmiento 1 – Luija', 'Lote 27 y 28 – Las Charatas', 'Lote Z-9 – Las Parrillas'],
+    dato: 'Tiene 493 ha. Le siguen Sarmiento 1 (Luija) con 430 ha, 27 y 28 (Las Charatas) con 316 ha y Z-9 (Las Parrillas) con 302 ha.',
+  },
+  {
+    pregunta: '¿Quién es el empleado con más antigüedad en la empresa?',
+    opciones: ['Darío Maldonado', 'Beto Utz', 'Marcelo Sichlers', 'Marcelo Maldonado'],
+    dato: 'Nos acompaña hace 26 años; entró 3 meses antes que Marcelo Sichlers.',
+  },
 ]
 
 /* ============================================================== CATEGORÍAS */
@@ -978,10 +1033,6 @@ export const CATEGORIAS: CategoriaFuente[] = [
   { nombre: 'Países', color: '#29b6f6', preguntas: PAISES },
   { nombre: 'Ciencia', color: '#f48fb1', preguntas: CIENCIA },
   { nombre: 'Música', color: '#ffa726', preguntas: MUSICA },
-  {
-    nombre: 'Nuestra Empresa',
-    color: '#ffc94a',
-    // Pendiente: cargar las preguntas sobre la empresa.
-    preguntas: [],
-  },
+  // Categoría BONUS: no aparece en la ruleta (ver GAME_RULES.bonusCategory).
+  { nombre: 'Nuestra Empresa', color: '#ffc94a', preguntas: NUESTRA_EMPRESA },
 ]

@@ -5,6 +5,7 @@ import { Button } from '../components/Button'
 import { ErrorBanner } from '../components/ErrorBanner'
 import { ProgressDots } from '../components/ProgressDots'
 import { ScoreCounter } from '../components/ScoreCounter'
+import { isBonusRound } from '../game/engine'
 import { useGame } from '../game/GameContext'
 import { playClick, playClock, playCorrect, playTimeout, playWrong } from '../lib/sound'
 import { useCountdown } from '../lib/useCountdown'
@@ -132,6 +133,7 @@ export function QuestionScreen() {
           results={results}
           total={round.totalRounds}
           active={answer ? undefined : round.roundNumber - 1}
+          isBonus={(index) => isBonusRound(index + 1, rules)}
         />
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">
@@ -144,7 +146,7 @@ export function QuestionScreen() {
       <div className="panel w-full p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="category-badge" style={{ backgroundColor: round.category.color }}>
-            {round.category.name}
+            {round.bonus ? `Bonus · ${round.category.name}` : round.category.name}
           </span>
           <div
             className="flex items-center gap-2 text-led"

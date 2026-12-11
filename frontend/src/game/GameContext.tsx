@@ -68,7 +68,8 @@ const GameContext = createContext<GameContextValue | null>(null)
 
 // El catálogo se arma una sola vez al cargar la app.
 const CATALOG = buildCatalog(CATEGORIAS)
-const CATEGORIES = playableCategories(CATALOG)
+// La ruleta no incluye la categoría bonus (sus preguntas salen cada 10).
+const CATEGORIES = playableCategories(CATALOG, GAME_RULES.bonusCategory)
 
 function messageOf(caught: unknown): string {
   return caught instanceof Error ? caught.message : 'Ocurrió un error inesperado.'

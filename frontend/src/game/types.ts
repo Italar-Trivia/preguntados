@@ -16,6 +16,8 @@ export interface Round {
   roundNumber: number
   totalRounds: number
   category: Category
+  /** true si es una pregunta bonus (no sale de la ruleta). */
+  bonus?: boolean
   question: {
     id: number
     prompt: string

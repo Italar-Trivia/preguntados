@@ -3,7 +3,9 @@ import type { CategoriaFuente } from '../data/preguntas'
 import { CATEGORIAS } from '../data/preguntas'
 import {
   answerRound,
+  bonusProgress,
   buildCatalog,
+  isBonusRound,
   createSession,
   finishGame,
   playableCategories,
@@ -131,7 +133,8 @@ describe('guardar y retomar partida', () => {
 })
 import { GAME_RULES } from './config'
 
-const RULES = { totalRounds: 5, questionSeconds: 15 }
+// Reglas chicas para los tests generales (sin bonus).
+const RULES = { totalRounds: 5, questionSeconds: 15, bonusEvery: 0, bonusCategory: '' }
 
 function correctId(session: GameSession): number {
   return session.current!.question.options.find((o) => o.correct)!.id
@@ -153,9 +156,11 @@ function play(hits: boolean[]): GameSession {
 }
 
 describe('reglas del juego', () => {
-  it('por defecto son 30 preguntas de 15 segundos', () => {
-    expect(GAME_RULES.totalRounds).toBe(30)
+  it('por defecto son 30 preguntas + 3 bonus, de 15 segundos', () => {
+    expect(GAME_RULES.totalRounds).toBe(33)
     expect(GAME_RULES.questionSeconds).toBe(15)
+    expect(GAME_RULES.bonusEvery).toBe(10)
+    expect(GAME_RULES.bonusCategory).toBe('Nuestra Empresa')
   })
 
   it('el resultado es la cantidad de correctas y el tiempo usado', () => {
@@ -164,7 +169,7 @@ describe('reglas del juego', () => {
   })
 
   it('una partida de 50 se completa aunque haya menos preguntas (repite)', () => {
-    const rules = { totalRounds: 50, questionSeconds: 15 }
+    const rules = { totalRounds: 50, questionSeconds: 15, bonusEvery: 0, bonusCategory: '' }
     const session = createSession(buildCatalog(CATEGORIAS), rules)
     const now = Date.now()
     for (let i = 0; i < 50; i++) {
@@ -292,11 +297,15 @@ describe('banco de preguntas', () => {
     ])
   })
 
-  it('las categorías principales tienen 30 preguntas cada una', () => {
+  it('cantidad de preguntas por categoría', () => {
     const conteo = Object.fromEntries(CATEGORIAS.map((c) => [c.nombre, c.preguntas.length]))
-    for (const nombre of ['Deportes', 'Agricultura', 'Cultura General', 'Países', 'Ciencia', 'Música']) {
+    for (const nombre of ['Deportes', 'Cultura General', 'Países', 'Ciencia', 'Música']) {
       expect(conteo[nombre], nombre).toBe(30)
     }
+    // 30 + las 4 generales de la Trivia Despedida de Año 2026.
+    expect(conteo['Agricultura']).toBe(34)
+    // Bonus: alcanzan para no repetir en una partida (3 por partida).
+    expect(conteo['Nuestra Empresa']).toBe(5)
   })
 
   it('no hay preguntas repetidas', () => {
@@ -335,5 +344,84 @@ describe('banco de preguntas', () => {
         expect(new Set(p.opciones).size, p.pregunta).toBe(4)
       }
     }
+  })
+})
+
+describe('preguntas bonus', () => {
+  const catalog = buildCatalog(CATEGORIAS)
+
+  /** Juega una partida completa con las reglas reales y devuelve las rondas. */
+  const jugarCompleta = (aciertaTodo = true) => {
+    const session = createSession(catalog, GAME_RULES)
+    const rondas = []
+    let t = 1_000_000
+    while (session.roundsPlayed < GAME_RULES.totalRounds) {
+      const round = spinRound(session, t)
+      startQuestionTimer(session, t)
+      rondas.push(round)
+      answerRound(session, aciertaTodo ? correctId(session) : wrongId(session), t + 1000)
+      t += 5000
+    }
+    return { session, rondas }
+  }
+
+  it('la ruleta no incluye la categoría bonus', () => {
+    const nombres = playableCategories(catalog, GAME_RULES.bonusCategory).map((c) => c.name)
+    expect(nombres).not.toContain('Nuestra Empresa')
+    expect(nombres).toHaveLength(6)
+  })
+
+  it('las rondas 11, 22 y 33 son bonus de la empresa, y solo esas', () => {
+    for (let i = 0; i < 20; i++) {
+      const { rondas } = jugarCompleta()
+      const bonus = rondas.filter((r) => r.bonus).map((r) => r.roundNumber)
+      expect(bonus).toEqual([11, 22, 33])
+      for (const r of rondas) {
+        expect(r.category.name === 'Nuestra Empresa', `ronda ${r.roundNumber}`).toBe(r.bonus === true)
+      }
+      // Las 3 bonus son distintas entre sí.
+      const ids = rondas.filter((r) => r.bonus).map((r) => r.question.id)
+      expect(new Set(ids).size).toBe(3)
+    }
+  })
+
+  it('el máximo es 33 correctas y cada bonus suma 1', () => {
+    expect(finishGame(jugarCompleta(true).session).correctAnswers).toBe(33)
+    expect(finishGame(jugarCompleta(true).session).totalRounds).toBe(33)
+    expect(finishGame(jugarCompleta(false).session).correctAnswers).toBe(0)
+  })
+
+  it('isBonusRound y bonusProgress cuentan de a 10', () => {
+    expect([10, 11, 12, 22, 33].map((n) => isBonusRound(n, GAME_RULES))).toEqual([
+      false, true, false, true, true,
+    ])
+    expect(bonusProgress(0, GAME_RULES)).toEqual({ hechas: 0, faltan: 10 })
+    expect(bonusProgress(7, GAME_RULES)).toEqual({ hechas: 7, faltan: 3 })
+    expect(bonusProgress(10, GAME_RULES)).toEqual({ hechas: 10, faltan: 0 })
+    expect(bonusProgress(11, GAME_RULES)).toEqual({ hechas: 0, faltan: 10 })
+    expect(bonusProgress(32, GAME_RULES)).toEqual({ hechas: 10, faltan: 0 })
+    expect(bonusProgress(33, GAME_RULES)).toBeNull()
+  })
+
+  it('una partida guardada en una bonus se retoma en la misma bonus', () => {
+    const session = createSession(catalog, GAME_RULES)
+    let t = 1_000_000
+    for (let i = 0; i < 10; i++) {
+      spinRound(session, t)
+      startQuestionTimer(session, t)
+      answerRound(session, correctId(session), t + 1000)
+      t += 5000
+    }
+    const bonus = spinRound(session, t)
+    startQuestionTimer(session, t)
+    expect(bonus.bonus).toBe(true)
+    const restored = restoreSession(
+      catalog,
+      GAME_RULES,
+      JSON.parse(JSON.stringify(snapshotSession(session))),
+    )!
+    expect(resumePhase(restored)).toBe('question')
+    expect(restored.current!.round.question.id).toBe(bonus.question.id)
+    expect(restored.current!.round.bonus).toBe(true)
   })
 })

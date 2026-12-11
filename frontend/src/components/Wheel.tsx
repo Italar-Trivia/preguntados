@@ -20,6 +20,8 @@ interface WheelProps {
   canSpin?: boolean
   /** Categoría que salió: se muestra grande y animada, tapando la ruleta. */
   revealed?: WheelCategory | null
+  /** true si lo revelado es una pregunta bonus (cambia el cartel). */
+  revealedBonus?: boolean
 }
 
 const RADIUS = 96
@@ -52,6 +54,7 @@ export function Wheel({
   onSpin,
   canSpin = true,
   revealed = null,
+  revealedBonus = false,
 }: WheelProps) {
   const gradientId = `wheel-shade-${useId().replace(/:/g, '')}`
   const segment = segmentAngle(categories.length)
@@ -177,11 +180,12 @@ export function Wheel({
         // La categoría que salió ocupa toda la ruleta, con su ilustración animada.
         <div
           key={revealed.id}
-          className="wheel-reveal"
+          className={revealedBonus ? 'wheel-reveal wheel-reveal--bonus' : 'wheel-reveal'}
           style={{ ['--reveal-color' as string]: revealed.color }}
           aria-hidden="true"
         >
           <CategoryArt categoria={revealed.name} animado className="wheel-reveal-art" />
+          {revealedBonus ? <span className="wheel-reveal-bonus">¡Bonus!</span> : null}
           <span className="wheel-reveal-name">{revealed.name}</span>
         </div>
       ) : null}

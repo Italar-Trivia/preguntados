@@ -4,6 +4,7 @@ import { Button } from '../components/Button'
 import { Confetti } from '../components/Confetti'
 import { ProgressDots } from '../components/ProgressDots'
 import { WinBanner } from '../components/WinBanner'
+import { isBonusRound } from '../game/engine'
 import { useGame } from '../game/GameContext'
 import { playLose, playWin } from '../lib/sound'
 import { formatearTiempo, RANKING_MAX, type ResultadoRegistro } from '../ranking/ranking'
@@ -48,7 +49,7 @@ function textoRanking(pendiente: boolean, registro: ResultadoRegistro | null): s
 }
 
 export function ResultScreen() {
-  const { result, results, goHome, showRanking, rankingResult, rankingPending } = useGame()
+  const { result, results, rules, goHome, showRanking, rankingResult, rankingPending } = useGame()
   const [burst, setBurst] = useState(0)
   const soundPlayedRef = useRef(false)
   const mensaje = result ? mensajeResultado(result.correctAnswers, result.totalRounds) : null
@@ -96,7 +97,11 @@ export function ResultScreen() {
         totalRounds={result.totalRounds}
       />
       <p className="lead -mt-2">{mensaje.texto}</p>
-      <ProgressDots results={results} total={result.totalRounds} />
+      <ProgressDots
+        results={results}
+        total={result.totalRounds}
+        isBonus={(index) => isBonusRound(index + 1, rules)}
+      />
 
       <div className="flex flex-col items-center gap-4">
         <p className="rule-pill text-base" aria-live="polite">

@@ -44,11 +44,15 @@ alter table public.ranking drop constraint if exists ranking_tiempo_valido;
 alter table public.ranking
   add constraint ranking_nombre_valido check (char_length(btrim(nombre)) between 1 and 40),
   add constraint ranking_apellido_valido check (char_length(btrim(apellido)) between 1 and 40),
-  add constraint ranking_aciertos_validos check (aciertos between 0 and total),
-  -- Formato vigente del juego: 30 preguntas por partida.
-  add constraint ranking_total_valido check (total = 30),
+  -- Formato del juego: 30 preguntas + 3 bonus = 33 (se aceptan también las
+  -- partidas de 30 hechas con la versión anterior).
+  add constraint ranking_total_valido check (total in (30, 33)),
   -- Entre 0,3 s y 15 s por pregunta.
   add constraint ranking_tiempo_valido check (tiempo_ms between total * 300 and total * 15000);
+-- Aciertos entre 0 y el total. NOT VALID: se controla en cada partida nueva sin
+-- revisar filas cargadas a mano (por ejemplo, la broma del evento).
+alter table public.ranking
+  add constraint ranking_aciertos_validos check (aciertos between 0 and total) not valid;
 
 create index if not exists ranking_orden_idx
   on public.ranking (aciertos desc, tiempo_ms asc, fecha asc);

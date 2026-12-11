@@ -36,14 +36,16 @@ export function HomeScreen() {
             ¿Probamos cuánto <span className="text-led">sabés</span>?
           </h1>
           <p className="lead mx-auto mt-4 max-w-xl lg:mx-0">
-            Girá la ruleta y respondé {rules.totalRounds} preguntas. El reto: sumar la mayor
-            cantidad de respuestas correctas y llegar a lo más alto del ranking.
+            Girá la ruleta y respondé {rules.totalRounds - Math.floor(rules.totalRounds / (rules.bonusEvery + 1))}{' '}
+            preguntas, con una pregunta bonus de {rules.bonusCategory} cada {rules.bonusEvery}. El
+            reto: sumar la mayor cantidad de respuestas correctas y llegar a lo más alto del ranking.
           </p>
 
           <div className="mt-5 flex flex-wrap justify-center gap-2 lg:justify-start">
             <span className="rule-pill">
               <Target className="size-4 text-led" aria-hidden="true" />
-              {rules.totalRounds} preguntas
+              {rules.totalRounds - Math.floor(rules.totalRounds / (rules.bonusEvery + 1))} preguntas
+              + {Math.floor(rules.totalRounds / (rules.bonusEvery + 1))} bonus
             </span>
             <span className="rule-pill">
               <Trophy className="size-4 text-led" aria-hidden="true" />
